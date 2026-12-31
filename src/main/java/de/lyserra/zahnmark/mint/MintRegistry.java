@@ -1,5 +1,6 @@
 package de.lyserra.zahnmark.mint;
 
+import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,8 +12,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.slf4j.Logger;
 
 public final class MintRegistry extends SavedData {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String NAME = "zahnmark_mints";
 
     private final Map<UUID, Mint> mints = new LinkedHashMap<>();
@@ -89,6 +92,10 @@ public final class MintRegistry extends SavedData {
         MintRegistry registry = new MintRegistry();
         for (Tag raw : tag.getList("mints", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) raw;
+            if (!entry.hasUUID("id") || !entry.hasUUID("owner")) {
+                LOGGER.warn("Skipping malformed mint entry: {}", entry);
+                continue;
+            }
             Mint mint = new Mint(entry.getUUID("id"), entry.getString("city"), entry.getUUID("owner"),
                     entry.getBoolean("verified"));
             registry.mints.put(mint.id(), mint);

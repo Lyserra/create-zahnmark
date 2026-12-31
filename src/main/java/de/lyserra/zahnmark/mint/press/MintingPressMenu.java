@@ -1,5 +1,6 @@
 package de.lyserra.zahnmark.mint.press;
 
+import java.util.function.Predicate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -9,31 +10,28 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class MintingPressMenu extends AbstractContainerMenu {
     private static final int MACHINE_SLOTS = 3;
 
-    private final MintingPressBlockEntity press;
+    private final Predicate<Player> validity;
     private final ContainerData data;
 
     public static MintingPressMenu client(MenuType<?> type, int id, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        MintingPressBlockEntity press = playerInventory.player.level().getBlockEntity(buf.readBlockPos())
-                instanceof MintingPressBlockEntity be ? be : null;
-        if (press == null) {
-            throw new IllegalStateException("No minting press at the given position");
-        }
-        return new MintingPressMenu(type, id, playerInventory, press, new SimpleContainerData(2));
+        return new MintingPressMenu(type, id, playerInventory, MintingPressBlockEntity.createInventory(() -> { }),
+                new SimpleContainerData(2), player -> true);
     }
 
-    public MintingPressMenu(MenuType<?> type, int id, Inventory playerInventory, MintingPressBlockEntity press,
-                            ContainerData data) {
+    public MintingPressMenu(MenuType<?> type, int id, Inventory playerInventory, IItemHandler inventory,
+                            ContainerData data, Predicate<Player> validity) {
         super(type, id);
-        this.press = press;
+        this.validity = validity;
         this.data = data;
-        addSlot(new SlotItemHandler(press.inventory(), MintingPressBlockEntity.STAMP, 80, 17));
-        addSlot(new SlotItemHandler(press.inventory(), MintingPressBlockEntity.INPUT, 44, 44));
-        addSlot(new SlotItemHandler(press.inventory(), MintingPressBlockEntity.OUTPUT, 116, 44) {
+        addSlot(new SlotItemHandler(inventory, MintingPressBlockEntity.STAMP, 80, 17));
+        addSlot(new SlotItemHandler(inventory, MintingPressBlockEntity.INPUT, 44, 44));
+        addSlot(new SlotItemHandler(inventory, MintingPressBlockEntity.OUTPUT, 116, 44) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -80,6 +78,6 @@ public class MintingPressMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return press.stillValid(player);
+        return validity.test(player);
     }
 }

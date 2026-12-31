@@ -28,26 +28,7 @@ public class MintingPressBlockEntity extends KineticBlockEntity implements MenuP
     public static final int INPUT = 1;
     public static final int OUTPUT = 2;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(3) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return switch (slot) {
-                case STAMP -> MintingLogic.isStamp(stack);
-                case INPUT -> !MintingLogic.isStamp(stack);
-                default -> false;
-            };
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return slot == STAMP ? 1 : super.getSlotLimit(slot);
-        }
-    };
+    private final ItemStackHandler inventory = createInventory(this::setChanged);
 
     private final IItemHandler automation = new AutomationHandler();
     private int progress;
@@ -70,6 +51,29 @@ public class MintingPressBlockEntity extends KineticBlockEntity implements MenuP
 
     public MintingPressBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    public static ItemStackHandler createInventory(Runnable onChange) {
+        return new ItemStackHandler(3) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                onChange.run();
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return switch (slot) {
+                    case STAMP -> MintingLogic.isStamp(stack);
+                    case INPUT -> !MintingLogic.isStamp(stack);
+                    default -> false;
+                };
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return slot == STAMP ? 1 : super.getSlotLimit(slot);
+            }
+        };
     }
 
     public ItemStackHandler inventory() {
@@ -123,6 +127,9 @@ public class MintingPressBlockEntity extends KineticBlockEntity implements MenuP
     public void destroy() {
         super.destroy();
         ItemHelper.dropContents(level, worldPosition, inventory);
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            inventory.setStackInSlot(slot, ItemStack.EMPTY);
+        }
     }
 
     @Override
@@ -156,7 +163,7 @@ public class MintingPressBlockEntity extends KineticBlockEntity implements MenuP
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
-        return new MintingPressMenu(ZmMenus.MINTING_PRESS.get(), id, playerInventory, this, data);
+        return new MintingPressMenu(ZmMenus.MINTING_PRESS.get(), id, playerInventory, inventory, data, this::stillValid);
     }
 
     public boolean stillValid(Player player) {

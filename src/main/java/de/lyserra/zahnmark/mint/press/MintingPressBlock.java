@@ -34,7 +34,7 @@ public class MintingPressBlock extends KineticBlock implements IBE<MintingPressB
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
-            withBlockEntityDo(level, pos, press -> serverPlayer.openMenu(press, pos));
+            withBlockEntityDo(level, pos, press -> serverPlayer.openMenu(press));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

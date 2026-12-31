@@ -35,6 +35,9 @@ public final class ZmCommands {
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("city", StringArgumentType.string())
                                         .executes(ZmCommands::issue))))
+                .then(Commands.literal("reissue")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(city().executes(ZmCommands::reissue))))
                 .then(Commands.literal("verify").then(city().executes(context -> setVerified(context, true))))
                 .then(Commands.literal("revoke").then(city().executes(context -> setVerified(context, false))))
                 .then(Commands.literal("remove").then(city().executes(ZmCommands::remove)))
@@ -61,6 +64,21 @@ public final class ZmCommands {
         }
         player.getInventory().placeItemBackInInventory(SealStampItem.create(mint.get()));
         source.sendSuccess(() -> Component.translatable("zahnmark.command.mint.issued", city, player.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int reissue(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = EntityArgument.getPlayer(context, "player");
+        String city = StringArgumentType.getString(context, "city");
+        Optional<MintRegistry.Mint> mint = MintRegistry.get(source.getServer()).byCity(city);
+        if (mint.isEmpty()) {
+            source.sendFailure(Component.translatable("zahnmark.command.mint.unknown", city));
+            return 0;
+        }
+        player.getInventory().placeItemBackInInventory(SealStampItem.create(mint.get()));
+        source.sendSuccess(() -> Component.translatable("zahnmark.command.mint.issued", mint.get().city(),
+                player.getDisplayName()), true);
         return 1;
     }
 
