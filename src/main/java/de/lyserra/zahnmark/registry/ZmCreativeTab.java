@@ -17,7 +17,7 @@ public final class ZmCreativeTab {
         Zahnmark.REGISTRATE.addRawLang(TITLE_KEY, "Create: Zahnmark");
         Zahnmark.REGISTRATE.simple(NAME, Registries.CREATIVE_MODE_TAB, () -> CreativeModeTab.builder()
                 .title(Component.translatable(TITLE_KEY))
-                .icon(() -> ZmItems.INGOTS.get(Metal.SILVER).asStack())
+                .icon(() -> ZmItems.SILVER_INGOT.asStack())
                 .build());
         Zahnmark.REGISTRATE.defaultCreativeTab(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Zahnmark.id(NAME)));
     }

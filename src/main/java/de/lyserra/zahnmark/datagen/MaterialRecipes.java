@@ -2,7 +2,6 @@ package de.lyserra.zahnmark.datagen;
 
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
-import de.lyserra.zahnmark.registry.Metal;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmItems;
 import de.lyserra.zahnmark.registry.ZmTags;
@@ -25,23 +24,17 @@ final class MaterialRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput out) {
-        for (Metal metal : Metal.values()) {
-            ItemLike ingot = ZmItems.INGOTS.get(metal);
-            compacting(out, ZmItems.NUGGETS.get(metal), ingot, metal.id() + "_ingot_from_nuggets", metal.id() + "_nugget");
-            compacting(out, ingot, ZmBlocks.STORAGE_BLOCKS.get(metal), metal.id() + "_block", metal.id() + "_ingot_from_block");
-        }
-        cooking(out, Metal.TIN, AllItems.CRUSHED_TIN, 0.7f);
-        cooking(out, Metal.SILVER, AllItems.CRUSHED_SILVER, 1.0f);
-    }
+        ItemLike raw = ZmItems.RAW_SILVER;
+        ItemLike ingot = ZmItems.SILVER_INGOT;
+        ItemLike crushed = AllItems.CRUSHED_SILVER;
 
-    private void cooking(RecipeOutput out, Metal metal, ItemLike crushed, float xp) {
-        ItemLike raw = ZmItems.RAW_MATERIALS.get(metal);
-        ItemLike ingot = ZmItems.INGOTS.get(metal);
-        compacting(out, raw, ZmBlocks.RAW_BLOCKS.get(metal), "raw_" + metal.id() + "_block", "raw_" + metal.id());
+        compacting(out, ZmItems.SILVER_NUGGET, ingot, "silver_ingot_from_nuggets", "silver_nugget");
+        compacting(out, ingot, ZmBlocks.SILVER_BLOCK, "silver_block", "silver_ingot_from_block");
+        compacting(out, raw, ZmBlocks.RAW_SILVER_BLOCK, "raw_silver_block", "raw_silver");
 
-        smeltAndBlast(out, Ingredient.of(raw), raw, ingot, xp, metal.id() + "_ingot_from_raw");
-        smeltAndBlast(out, Ingredient.of(ZmTags.ores(metal)), raw, ingot, xp, metal.id() + "_ingot_from_ore");
-        smeltAndBlast(out, Ingredient.of(crushed), crushed, ingot, 0.1f, metal.id() + "_ingot_from_crushed");
+        smeltAndBlast(out, Ingredient.of(raw), raw, ingot, 1.0f, "silver_ingot_from_raw");
+        smeltAndBlast(out, Ingredient.of(ZmTags.SILVER_ORES), raw, ingot, 1.0f, "silver_ingot_from_ore");
+        smeltAndBlast(out, Ingredient.of(crushed), crushed, ingot, 0.1f, "silver_ingot_from_crushed");
     }
 
     private void compacting(RecipeOutput out, ItemLike small, ItemLike large, String packId, String unpackId) {

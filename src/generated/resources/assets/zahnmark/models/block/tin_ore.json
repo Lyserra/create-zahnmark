@@ -1,7 +1,0 @@
-{
-  "parent": "zahnmark:block/layered_ore",
-  "textures": {
-    "base": "minecraft:block/stone",
-    "overlay": "zahnmark:block/tin_ore_overlay"
-  }
-}

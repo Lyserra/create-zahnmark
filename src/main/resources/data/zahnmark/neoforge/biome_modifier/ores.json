@@ -2,7 +2,6 @@
   "type": "neoforge:add_features",
   "biomes": "#minecraft:is_overworld",
   "features": [
-    "zahnmark:tin_ore",
     "zahnmark:silver_ore"
   ],
   "step": "underground_ores"

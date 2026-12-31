@@ -8,6 +8,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class ZmTags {
+    public static final TagKey<Item> SILVER_INGOTS = commonItem("ingots/silver");
+    public static final TagKey<Item> SILVER_ORES = commonItem("ores/silver");
+
     private ZmTags() {
     }
 
@@ -17,13 +20,5 @@ public final class ZmTags {
 
     public static TagKey<Block> commonBlock(String path) {
         return BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", path));
-    }
-
-    public static TagKey<Item> ingots(Metal metal) {
-        return commonItem("ingots/" + metal.id());
-    }
-
-    public static TagKey<Item> ores(Metal metal) {
-        return commonItem("ores/" + metal.id());
     }
 }

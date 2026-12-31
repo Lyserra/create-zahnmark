@@ -1,23 +1,11 @@
 {
-  "block.zahnmark.bronze_block": "ʞɔoןᗺ ǝzuoɹᗺ",
   "block.zahnmark.deepslate_silver_ore": "ǝɹO ɹǝʌןıS ǝʇɐןsdǝǝᗡ",
-  "block.zahnmark.deepslate_tin_ore": "ǝɹO uı⟘ ǝʇɐןsdǝǝᗡ",
   "block.zahnmark.raw_silver_block": "ʞɔoןᗺ ɹǝʌןıS ʍɐᴚ",
-  "block.zahnmark.raw_tin_block": "ʞɔoןᗺ uı⟘ ʍɐᴚ",
   "block.zahnmark.silver_block": "ʞɔoןᗺ ɹǝʌןıS",
   "block.zahnmark.silver_ore": "ǝɹO ɹǝʌןıS",
-  "block.zahnmark.tin_block": "ʞɔoןᗺ uı⟘",
-  "block.zahnmark.tin_ore": "ǝɹO uı⟘",
-  "item.zahnmark.bronze_ingot": "ʇobuI ǝzuoɹᗺ",
-  "item.zahnmark.bronze_nugget": "ʇǝbbnN ǝzuoɹᗺ",
-  "item.zahnmark.bronze_sheet": "ʇǝǝɥS ǝzuoɹᗺ",
   "item.zahnmark.raw_silver": "ɹǝʌןıS ʍɐᴚ",
-  "item.zahnmark.raw_tin": "uı⟘ ʍɐᴚ",
   "item.zahnmark.silver_ingot": "ʇobuI ɹǝʌןıS",
   "item.zahnmark.silver_nugget": "ʇǝbbnN ɹǝʌןıS",
   "item.zahnmark.silver_sheet": "ʇǝǝɥS ɹǝʌןıS",
-  "item.zahnmark.tin_ingot": "ʇobuI uı⟘",
-  "item.zahnmark.tin_nugget": "ʇǝbbnN uı⟘",
-  "item.zahnmark.tin_sheet": "ʇǝǝɥS uı⟘",
   "itemGroup.zahnmark.main": "ʞɹɐɯuɥɐZ :ǝʇɐǝɹƆ"
 }
