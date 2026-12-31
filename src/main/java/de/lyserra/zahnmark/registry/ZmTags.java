@@ -11,6 +11,8 @@ public final class ZmTags {
     public static final TagKey<Item> SILVER_INGOTS = commonItem("ingots/silver");
     public static final TagKey<Item> SILVER_ORES = commonItem("ores/silver");
 
+    public static final TagKey<Item> COINS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("zahnmark", "coins"));
+
     private ZmTags() {
     }
 

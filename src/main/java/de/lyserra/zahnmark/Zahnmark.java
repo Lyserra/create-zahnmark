@@ -1,7 +1,16 @@
 package de.lyserra.zahnmark;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import de.lyserra.zahnmark.command.ZmCommands;
+import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.datagen.ZmDatagen;
+import de.lyserra.zahnmark.registry.ZmBlockEntities;
+import de.lyserra.zahnmark.registry.ZmDataComponents;
+import de.lyserra.zahnmark.registry.ZmLang;
+import de.lyserra.zahnmark.registry.ZmMenus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmCreativeTab;
 import de.lyserra.zahnmark.registry.ZmItems;
@@ -15,12 +24,19 @@ public final class Zahnmark {
 
     public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(ID);
 
-    public Zahnmark(IEventBus modEventBus) {
+    public Zahnmark(IEventBus modEventBus, ModContainer container) {
         REGISTRATE.registerEventListeners(modEventBus);
+        ZmDataComponents.register(modEventBus);
         ZmCreativeTab.register();
         ZmBlocks.register();
         ZmItems.register();
+        ZmBlockEntities.register();
+        ZmMenus.register();
+        ZmLang.register();
+        container.registerConfig(ModConfig.Type.SERVER, ZmConfig.SPEC);
         modEventBus.addListener(ZmDatagen::gatherData);
+        modEventBus.addListener(ZmBlockEntities::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(ZmCommands::register);
     }
 
     public static ResourceLocation id(String path) {

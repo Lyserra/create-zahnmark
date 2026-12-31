@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "zahnmark:item/groschen_sword",
+      "predicate": {
+        "zahnmark:motif": 0.0625
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_pickaxe",
+      "predicate": {
+        "zahnmark:motif": 0.125
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_cogwheel",
+      "predicate": {
+        "zahnmark:motif": 0.1875
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_crown",
+      "predicate": {
+        "zahnmark:motif": 0.25
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_tree",
+      "predicate": {
+        "zahnmark:motif": 0.3125
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_star",
+      "predicate": {
+        "zahnmark:motif": 0.375
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_sun",
+      "predicate": {
+        "zahnmark:motif": 0.4375
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_moon",
+      "predicate": {
+        "zahnmark:motif": 0.5
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_anchor",
+      "predicate": {
+        "zahnmark:motif": 0.5625
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_heart",
+      "predicate": {
+        "zahnmark:motif": 0.625
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_shield",
+      "predicate": {
+        "zahnmark:motif": 0.6875
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_key",
+      "predicate": {
+        "zahnmark:motif": 0.75
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_wheat",
+      "predicate": {
+        "zahnmark:motif": 0.8125
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_fish",
+      "predicate": {
+        "zahnmark:motif": 0.875
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_tower",
+      "predicate": {
+        "zahnmark:motif": 0.9375
+      }
+    },
+    {
+      "model": "zahnmark:item/groschen_flame",
+      "predicate": {
+        "zahnmark:motif": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "zahnmark:item/groschen"
+  }
+}

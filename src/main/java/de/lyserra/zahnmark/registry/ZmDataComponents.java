@@ -1,0 +1,30 @@
+package de.lyserra.zahnmark.registry;
+
+import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.currency.Minting;
+import de.lyserra.zahnmark.currency.Motif;
+import de.lyserra.zahnmark.currency.Seal;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ZmDataComponents {
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Zahnmark.ID);
+
+    public static final Supplier<DataComponentType<Minting>> MINTING = COMPONENTS.registerComponentType("minting",
+            b -> b.persistent(Minting.CODEC).networkSynchronized(Minting.STREAM_CODEC));
+    public static final Supplier<DataComponentType<Motif>> MOTIF = COMPONENTS.registerComponentType("motif",
+            b -> b.persistent(Motif.CODEC).networkSynchronized(Motif.STREAM_CODEC));
+    public static final Supplier<DataComponentType<Seal>> SEAL = COMPONENTS.registerComponentType("seal",
+            b -> b.persistent(Seal.CODEC).networkSynchronized(Seal.STREAM_CODEC));
+
+    private ZmDataComponents() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        COMPONENTS.register(modEventBus);
+    }
+}

@@ -1,6 +1,11 @@
 package de.lyserra.zahnmark.registry;
 
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.foundation.data.SharedProperties;
+import com.simibubi.create.foundation.data.TagGen;
+import de.lyserra.zahnmark.mint.press.MintingPressBlock;
+import net.minecraft.world.level.material.MapColor;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import de.lyserra.zahnmark.Zahnmark;
@@ -23,6 +28,19 @@ public final class ZmBlocks {
             storage(REGISTRATE.block("silver_block", Block::new), "silver", Blocks.GOLD_BLOCK)
                     .tag(BlockTags.BEACON_BASE_BLOCKS)
                     .register();
+
+    public static final BlockEntry<MintingPressBlock> MINTING_PRESS = REGISTRATE
+            .block("minting_press", MintingPressBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .properties(p -> p.mapColor(MapColor.METAL))
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
+                    prov.modLoc("block/minting_press_side"),
+                    prov.modLoc("block/minting_press_bottom"),
+                    prov.modLoc("block/minting_press_top"))))
+            .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
+            .simpleItem()
+            .register();
 
     private ZmBlocks() {
     }

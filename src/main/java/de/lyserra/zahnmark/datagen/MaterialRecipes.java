@@ -1,5 +1,6 @@
 package de.lyserra.zahnmark.datagen;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.registry.ZmBlocks;
@@ -14,7 +15,11 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.level.ItemLike;
 
 final class MaterialRecipes extends RecipeProvider {
@@ -35,6 +40,31 @@ final class MaterialRecipes extends RecipeProvider {
         smeltAndBlast(out, Ingredient.of(raw), raw, ingot, 1.0f, "silver_ingot_from_raw");
         smeltAndBlast(out, Ingredient.of(ZmTags.SILVER_ORES), raw, ingot, 1.0f, "silver_ingot_from_ore");
         smeltAndBlast(out, Ingredient.of(crushed), crushed, ingot, 0.1f, "silver_ingot_from_crushed");
+
+        TagKey<Item> ironSheet = ZmTags.commonItem("plates/iron");
+        TagKey<Item> brassSheet = ZmTags.commonItem("plates/brass");
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.PUNCH_STAMP)
+                .pattern("A").pattern("I").pattern("I")
+                .define('A', AllItems.ANDESITE_ALLOY).define('I', ironSheet)
+                .unlockedBy("has_item", has(AllItems.ANDESITE_ALLOY))
+                .save(out, Zahnmark.id("crafting/punch_stamp"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.MOTIF_STAMP)
+                .pattern("A").pattern("I").pattern("B")
+                .define('A', AllItems.ANDESITE_ALLOY).define('I', ironSheet).define('B', brassSheet)
+                .unlockedBy("has_item", has(brassSheet))
+                .save(out, Zahnmark.id("crafting/motif_stamp"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.LOUPE)
+                .pattern("NGN").pattern(" S ")
+                .define('N', ZmTags.commonItem("nuggets/brass")).define('G', Tags.Items.GLASS_PANES)
+                .define('S', Tags.Items.RODS_WOODEN)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/loupe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
+                .pattern("BBB").pattern("CPC").pattern("ASA")
+                .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)
+                .define('A', AllItems.ANDESITE_ALLOY).define('S', AllBlocks.SHAFT)
+                .unlockedBy("has_item", has(brassSheet))
+                .save(out, Zahnmark.id("crafting/minting_press"));
     }
 
     private void compacting(RecipeOutput out, ItemLike small, ItemLike large, String packId, String unpackId) {

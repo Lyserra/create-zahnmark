@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    }
+  },
+  "pattern": [
+    "A",
+    "I",
+    "I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:punch_stamp"
+  }
+}

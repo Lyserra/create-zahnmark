@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zahnmark:item/dukat",
+    "layer1": "zahnmark:item/motif/fish"
+  }
+}

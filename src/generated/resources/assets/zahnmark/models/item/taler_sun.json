@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zahnmark:item/taler",
+    "layer1": "zahnmark:item/motif/sun"
+  }
+}

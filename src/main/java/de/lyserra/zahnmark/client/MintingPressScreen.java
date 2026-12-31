@@ -1,0 +1,30 @@
+package de.lyserra.zahnmark.client;
+
+import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.mint.press.MintingPressMenu;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+public class MintingPressScreen extends AbstractContainerScreen<MintingPressMenu> {
+    private static final ResourceLocation TEXTURE = Zahnmark.id("textures/gui/minting_press.png");
+
+    public MintingPressScreen(MintingPressMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        int width = Math.round(menu.progress() * 24);
+        graphics.blit(TEXTURE, leftPos + 76, topPos + 44, 176, 0, width, 17);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
+    }
+}

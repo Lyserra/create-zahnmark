@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "zahnmark:item/dukat_sword",
+      "predicate": {
+        "zahnmark:motif": 0.0625
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_pickaxe",
+      "predicate": {
+        "zahnmark:motif": 0.125
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_cogwheel",
+      "predicate": {
+        "zahnmark:motif": 0.1875
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_crown",
+      "predicate": {
+        "zahnmark:motif": 0.25
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_tree",
+      "predicate": {
+        "zahnmark:motif": 0.3125
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_star",
+      "predicate": {
+        "zahnmark:motif": 0.375
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_sun",
+      "predicate": {
+        "zahnmark:motif": 0.4375
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_moon",
+      "predicate": {
+        "zahnmark:motif": 0.5
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_anchor",
+      "predicate": {
+        "zahnmark:motif": 0.5625
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_heart",
+      "predicate": {
+        "zahnmark:motif": 0.625
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_shield",
+      "predicate": {
+        "zahnmark:motif": 0.6875
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_key",
+      "predicate": {
+        "zahnmark:motif": 0.75
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_wheat",
+      "predicate": {
+        "zahnmark:motif": 0.8125
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_fish",
+      "predicate": {
+        "zahnmark:motif": 0.875
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_tower",
+      "predicate": {
+        "zahnmark:motif": 0.9375
+      }
+    },
+    {
+      "model": "zahnmark:item/dukat_flame",
+      "predicate": {
+        "zahnmark:motif": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "zahnmark:item/dukat"
+  }
+}

@@ -12,6 +12,14 @@ TEXTURES = ROOT / "src/main/resources/assets/zahnmark/textures"
 
 # nine steps from outline shadow to specular white, hue drifting from violet to neutral
 SILVER = ["#23263f", "#3a4061", "#565f83", "#7882a3", "#959fbc", "#aeb8d1", "#c6cfe2", "#e0e6f2", "#ffffff"]
+# metal ramps follow the colours Create uses for its own brass, copper and gold items
+BRASS = ["#602f24", "#76462d", "#995a3d", "#b57849", "#d3a155", "#fbcc68", "#ffeb94", "#fff9c7", "#fffef5"]
+COPPER = ["#6d3421", "#8a4129", "#9c4e31", "#c15a36", "#e77c56", "#fc9982", "#fbc3b6", "#fde0d6", "#fff3ee"]
+GOLD = ["#752802", "#974d0a", "#b26411", "#dc9613", "#e9b115", "#fad64a", "#fdf55f", "#fdf897", "#fffde0"]
+COIN_SILVER = ["#2f3347", "#474d66", "#636b85", "#8690a6", "#a9b3c4", "#c9d1dc", "#e2e8ee", "#f3f6f9", "#ffffff"]
+COINS = {"stueber": BRASS, "groschen": COPPER, "taler": COIN_SILVER, "dukat": GOLD}
+WOOD = ["#3b2416", "#5a3a22", "#7b5231", "#9c6d42", "#bd8c5a"]
+IRON = ["#26282d", "#3b3e45", "#565a62", "#757981", "#93979e", "#b0b3b9", "#cccfd3", "#e6e7ea", "#ffffff"]
 ROCK = ["#2b2d38", "#3f424d", "#565964", "#6f727b", "#8b8d93"]
 
 
@@ -95,21 +103,197 @@ RAW_SILVER = """
 ................
 """
 
+COIN = """
+................
+................
+......2222......
+....22788722....
+...2788766652...
+...2873444651...
+..278344444651..
+..287344444451..
+..286444444451..
+..276444444541..
+...2654444541...
+...1565555430...
+....13555430....
+......1000......
+................
+................
+"""
+
+BLANK = """
+................
+................
+......2222......
+....22566522....
+...2565444432...
+...2644444431...
+..264445444431..
+..254454444431..
+..254444444331..
+..244444443331..
+...2444443331...
+...1344433320...
+....12333220....
+......1000......
+................
+................
+"""
+
+MOTIFS = {
+    "sword": ".....#/....#./...#../#.#.../.#..../#.#...",
+    "pickaxe": ".###../...##./..#.#./.#..#./#...../......",
+    "cogwheel": ".#..#./######/.#..#./.#..#./######/.#..#.",
+    "crown": "#.##.#/#.##.#/######/######/.####./......",
+    "tree": "..##../.####./######/.####./..##../..##..",
+    "star": "..#.../..#.../######/.####./.#..#./#....#",
+    "sun": "#.##.#/.####./######/######/.####./#.##.#",
+    "moon": "..###./.##.../##..../##..../.##.../..###.",
+    "anchor": "..##../..##../.####./..##../#.##.#/.####.",
+    "heart": ".#..#./######/######/.####./..##../......",
+    "shield": "######/######/######/.####./.####./..##..",
+    "key": ".##.../#..#../.##.../..#.../..##../..##..",
+    "wheat": "..#.../.###../..#.../.###../..#.../..#...",
+    "fish": ".##..#/####.#/######/####.#/.##..#/......",
+    "tower": "#.##.#/######/.####./.#..#./.####./######",
+    "flame": "..#.../..##../.###../.####./.####./..##..",
+}
+
+STAMP = """
+................
+......bbbb......
+.....bdeedb.....
+.....bdeecb.....
+......bdcb......
+......bdcb......
+......bdcb......
+......bdcb......
+....22666622....
+...2678777631...
+...1566666421...
+...1455555321...
+...1344443210...
+....00000000....
+................
+................
+"""
+
+LOUPE = """
+................
+................
+.....22222......
+...226666622....
+..26778887631...
+..267888887631..
+..268888887631..
+..268888877631..
+..267888776431..
+...1667776431...
+....1133331bd...
+..........bdcb..
+...........bdcb.
+............bba.
+................
+................
+"""
+
 ORE_SPOTS = [(1, 1, "abbb/.bbb"), (8, 1, "abb"), (12, 2, ".abb/abbb"), (5, 4, "abb/.bb"), (0, 6, "ab"),
              (9, 6, "abbb./.bbbb"), (3, 8, "abbb/.bb."), (13, 9, "abb/.bb"), (7, 10, "ab"), (1, 11, ".ab/abbb"),
              (9, 12, "abbb/.bbb"), (5, 14, "abb"), (14, 14, "ab")]
 
 
-def template(art):
+def template(art, ramp=None, alt=None):
+    ramp = ramp or SILVER
+    alt = alt or ROCK
     rows = art.strip().splitlines()
     assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c.isdigit():
-                img.putpixel((x, y), rgb(SILVER[int(c)]))
+                img.putpixel((x, y), rgb(ramp[int(c)]))
             elif c != ".":
-                img.putpixel((x, y), rgb(ROCK[ord(c) - ord("a")]))
+                img.putpixel((x, y), rgb(alt[ord(c) - ord("a")]))
+    return img
+
+
+def motif_overlay(shape):
+    """Engraved relief: recessed pixels in shadow, the lower right edge catching light."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    cells = {(5 + x, 5 + y) for y, row in enumerate(shape.split("/")) for x, c in enumerate(row) if c == "#"}
+    for (x, y) in cells:
+        if (x + 1, y + 1) not in cells and (x + 1, y) not in cells and (x, y + 1) not in cells:
+            img.putpixel((x + 1, y + 1), (255, 255, 255, 110))
+    for (x, y) in cells:
+        img.putpixel((x, y), (0, 0, 0, 105))
+    return img
+
+
+def machine_face(kind):
+    rnd = random.Random(kind)
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            lit = (x == edge or y == edge) and 15 - x != edge and 15 - y != edge
+            if edge == 0:
+                px[x, y] = rgb(IRON[4 if lit else 1])
+            elif edge == 1:
+                px[x, y] = rgb(IRON[5 if lit else 2])
+            else:
+                px[x, y] = rgb(IRON[3 if rnd.random() < 0.82 else 4])
+    if kind == "side":
+        for y in range(6, 10):
+            for x in range(16):
+                px[x, y] = rgb(BRASS[{6: 6, 7: 5, 8: 4, 9: 2}[y]])
+        for x in (2, 13):
+            for y in (7, 8):
+                px[x, y] = rgb(BRASS[1])
+    elif kind == "top":
+        for y in range(3, 13):
+            for x in range(3, 13):
+                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+                if d <= 25:
+                    px[x, y] = rgb(BRASS[2 if d > 16 and x + y < 15 else 6 if d > 16 else 3 if d > 9 else 4])
+    else:
+        for y in range(5, 11):
+            for x in range(5, 11):
+                px[x, y] = rgb(IRON[0 if 6 <= x <= 9 and 6 <= y <= 9 else 2])
+    return img
+
+
+def press_gui():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(166):
+        for x in range(176):
+            edge = min(x, y, 175 - x, 165 - y)
+            lit = x == edge or y == edge
+            px[x, y] = (0, 0, 0, 255) if edge == 0 else (255, 255, 255, 255) if edge < 3 and lit else \
+                (85, 85, 85, 255) if edge < 3 else (198, 198, 198, 255)
+
+    def slot(sx, sy):
+        for y in range(18):
+            for x in range(18):
+                px[sx + x - 1, sy + y - 1] = (55, 55, 55, 255) if x == 0 or y == 0 else \
+                    (255, 255, 255, 255) if x == 17 or y == 17 else (139, 139, 139, 255)
+
+    for sx, sy in ((80, 17), (44, 44), (116, 44)):
+        slot(sx, sy)
+    for row in range(3):
+        for col in range(9):
+            slot(8 + col * 18, 84 + row * 18)
+    for col in range(9):
+        slot(8 + col * 18, 142)
+    for origin, colour in (((76, 44), (139, 139, 139, 255)), ((176, 0), (255, 255, 255, 255))):
+        for x in range(24):
+            for y in range(17):
+                shaft = x < 15 and 6 <= y <= 10
+                head = x >= 15 and abs(y - 8) <= 23 - x
+                if shaft or head:
+                    px[origin[0] + x, origin[1] + y] = colour
     return img
 
 
@@ -177,12 +361,23 @@ def build():
         "block/silver_block": storage_block(),
         "block/raw_silver_block": raw_block(11),
         "block/silver_ore_overlay": ore_overlay(),
+        "item/punch_stamp": template(STAMP, IRON, WOOD),
+        "item/motif_stamp": template(STAMP, BRASS, WOOD),
+        "item/seal_stamp": template(STAMP, GOLD, ["#3a0f12", "#5e161b", "#8a2026", "#b52e33", "#d64a4a"]),
+        "item/loupe": template(LOUPE, BRASS, WOOD),
+        "block/minting_press_side": machine_face("side"),
+        "block/minting_press_top": machine_face("top"),
+        "block/minting_press_bottom": machine_face("bottom"),
+        "gui/minting_press": press_gui(),
+        **{f"item/{name}": template(COIN, ramp) for name, ramp in COINS.items()},
+        **{f"item/{name}_blank": template(BLANK, ramp) for name, ramp in COINS.items()},
+        **{f"item/motif/{name}": motif_overlay(shape) for name, shape in MOTIFS.items()},
     }
 
 
 def preview(textures, target, vanilla_dir):
     scale, pad = 10, 12
-    shown = dict(textures)
+    shown = {name: img for name, img in textures.items() if img.size == (16, 16)}
     if vanilla_dir:
         overlay = shown.pop("block/silver_ore_overlay")
         for base in ("stone", "deepslate"):
