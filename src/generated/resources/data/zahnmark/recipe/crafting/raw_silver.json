@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "zahnmark:raw_silver_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "zahnmark:raw_silver"
+  }
+}

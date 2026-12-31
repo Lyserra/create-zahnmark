@@ -1,0 +1,13 @@
+{
+  "values": [
+    "zahnmark:tin_ore",
+    "zahnmark:deepslate_tin_ore",
+    "zahnmark:silver_ore",
+    "zahnmark:deepslate_silver_ore",
+    "zahnmark:raw_tin_block",
+    "zahnmark:raw_silver_block",
+    "zahnmark:tin_block",
+    "zahnmark:silver_block",
+    "zahnmark:bronze_block"
+  ]
+}
