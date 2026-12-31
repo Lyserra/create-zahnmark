@@ -1,6 +1,6 @@
 package de.lyserra.zahnmark.currency;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -20,7 +20,7 @@ public final class Money {
         if (amount < 0) {
             throw new IllegalArgumentException("negative amount");
         }
-        Map<Denomination, Long> coins = new EnumMap<>(Denomination.class);
+        Map<Denomination, Long> coins = new LinkedHashMap<>();
         long rest = amount;
         for (Denomination denomination : DESCENDING) {
             long count = rest / denomination.value();
