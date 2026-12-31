@@ -96,6 +96,18 @@
       "predicate": {
         "zahnmark:motif": 1.0
       }
+    },
+    {
+      "model": "zahnmark:item/stueber_stack",
+      "predicate": {
+        "zahnmark:stack": 0.5
+      }
+    },
+    {
+      "model": "zahnmark:item/stueber_pile",
+      "predicate": {
+        "zahnmark:stack": 1.0
+      }
     }
   ],
   "textures": {

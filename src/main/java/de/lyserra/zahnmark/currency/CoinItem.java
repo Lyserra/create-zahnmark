@@ -9,6 +9,33 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 public class CoinItem extends Item {
+    /** How a stack is drawn: larger stacks show as piled coins instead of a single one. */
+    public enum StackLook {
+        SINGLE(1, ""),
+        STACK(8, "stack"),
+        PILE(32, "pile");
+
+        private final int minCount;
+        private final String suffix;
+
+        StackLook(int minCount, String suffix) {
+            this.minCount = minCount;
+            this.suffix = suffix;
+        }
+
+        public String suffix() {
+            return suffix;
+        }
+
+        public float modelIndex() {
+            return ordinal() / 2f;
+        }
+
+        public static StackLook of(int count) {
+            return count >= PILE.minCount ? PILE : count >= STACK.minCount ? STACK : SINGLE;
+        }
+    }
+
     private final Denomination denomination;
 
     public CoinItem(Denomination denomination, Properties properties) {

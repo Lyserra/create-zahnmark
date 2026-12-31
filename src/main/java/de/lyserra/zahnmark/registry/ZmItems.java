@@ -66,6 +66,15 @@ public final class ZmItems {
                                 .texture("layer1", prov.modLoc("item/motif/" + motif.getSerializedName()));
                         base.override().predicate(Zahnmark.id("motif"), motif.modelIndex()).model(variant).end();
                     }
+                    for (CoinItem.StackLook look : CoinItem.StackLook.values()) {
+                        if (look == CoinItem.StackLook.SINGLE) {
+                            continue;
+                        }
+                        String variantName = ctx.getName() + "_" + look.suffix();
+                        ModelFile variant = prov.withExistingParent("item/" + variantName, "item/generated")
+                                .texture("layer0", prov.modLoc("item/" + variantName));
+                        base.override().predicate(Zahnmark.id("stack"), look.modelIndex()).model(variant).end();
+                    }
                 })
                 .register();
     }

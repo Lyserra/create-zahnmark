@@ -115,10 +115,10 @@ COIN = """
 ..286444444451..
 ..276444444541..
 ...2654444541...
-...1565555430...
-....13555430....
-......1000......
-................
+...1565555431...
+...2313131320...
+....21313120....
+......0000......
 ................
 """
 
@@ -297,6 +297,32 @@ def press_gui():
     return img
 
 
+def lying_coins(layers, width):
+    """Rows of coins lying flat on each other: one face on top, then a lit rim and a shaded edge per coin."""
+    rim = "27" + "6" * (width - 5) + "541"
+    edge = "14" + "3" * (width - 5) + "210"
+    rows = [
+        "..." + "2" * (width - 6) + "...",
+        ".27" + "8" * (width - 7) + "652.",
+        "276" + "4" * (width - 6) + "541",
+        "287" + "6" * (width - 6) + "541",
+        edge,
+    ]
+    for _ in range(layers - 1):
+        rows += [rim, edge]
+    return rows + [".." + "0" * (width - 4) + ".."]
+
+
+def coin_stack(ramp, piles):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for layers, width, ox, oy in piles:
+        for dy, row in enumerate(lying_coins(layers, width)):
+            for dx, c in enumerate(row):
+                if c != "." and 0 <= ox + dx < 16 and 0 <= oy + dy < 16:
+                    img.putpixel((ox + dx, oy + dy), rgb(ramp[int(c)]))
+    return img
+
+
 def storage_block():
     img = Image.new("RGBA", (16, 16))
     px = img.load()
@@ -371,6 +397,8 @@ def build():
         "gui/minting_press": press_gui(),
         **{f"item/{name}": template(COIN, ramp) for name, ramp in COINS.items()},
         **{f"item/{name}_blank": template(BLANK, ramp) for name, ramp in COINS.items()},
+        **{f"item/{name}_stack": coin_stack(ramp, [(3, 10, 3, 3)]) for name, ramp in COINS.items()},
+        **{f"item/{name}_pile": coin_stack(ramp, [(5, 8, 1, 1), (3, 8, 7, 5)]) for name, ramp in COINS.items()},
         **{f"item/motif/{name}": motif_overlay(shape) for name, shape in MOTIFS.items()},
     }
 
