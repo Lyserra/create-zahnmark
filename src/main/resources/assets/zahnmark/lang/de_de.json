@@ -1,2 +1,23 @@
 {
+  "block.zahnmark.bronze_block": "Bronzeblock",
+  "block.zahnmark.deepslate_silver_ore": "Tiefenschiefer-Silbererz",
+  "block.zahnmark.deepslate_tin_ore": "Tiefenschiefer-Zinnerz",
+  "block.zahnmark.raw_silver_block": "Rohsilberblock",
+  "block.zahnmark.raw_tin_block": "Rohzinnblock",
+  "block.zahnmark.silver_block": "Silberblock",
+  "block.zahnmark.silver_ore": "Silbererz",
+  "block.zahnmark.tin_block": "Zinnblock",
+  "block.zahnmark.tin_ore": "Zinnerz",
+  "item.zahnmark.bronze_ingot": "Bronzebarren",
+  "item.zahnmark.bronze_nugget": "Bronzeklumpen",
+  "item.zahnmark.bronze_sheet": "Bronzeblech",
+  "item.zahnmark.raw_silver": "Rohsilber",
+  "item.zahnmark.raw_tin": "Rohzinn",
+  "item.zahnmark.silver_ingot": "Silberbarren",
+  "item.zahnmark.silver_nugget": "Silberklumpen",
+  "item.zahnmark.silver_sheet": "Silberblech",
+  "item.zahnmark.tin_ingot": "Zinnbarren",
+  "item.zahnmark.tin_nugget": "Zinnklumpen",
+  "item.zahnmark.tin_sheet": "Zinnblech",
+  "itemGroup.zahnmark.main": "Create: Zahnmark"
 }
