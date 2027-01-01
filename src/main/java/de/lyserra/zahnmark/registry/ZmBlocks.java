@@ -4,6 +4,7 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
 import de.lyserra.zahnmark.note.PrintingPressBlock;
+import de.lyserra.zahnmark.slot.CoinSlotBlock;
 import net.minecraft.tags.TagKey;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
@@ -97,6 +98,16 @@ public final class ZmBlocks {
             .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
                     prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<CoinSlotBlock> COIN_SLOT = REGISTRATE
+            .block("coin_slot", CoinSlotBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
 

@@ -50,6 +50,7 @@ public final class ClientHooks {
             case "mint_office" -> new MintOfficeScreen(view);
             case "checkbook" -> new CheckbookScreen(view);
             case "check" -> new CheckScreen(view);
+            case "coin_slot" -> new CoinSlotScreen(view);
             default -> null;
         };
         if (screen != null) {
@@ -62,6 +63,7 @@ public final class ClientHooks {
             case "mint_office" -> MintOfficeScreen.class;
             case "checkbook" -> CheckbookScreen.class;
             case "check" -> CheckScreen.class;
+            case "coin_slot" -> CoinSlotScreen.class;
             default -> null;
         };
     }

@@ -10,6 +10,8 @@ import de.lyserra.zahnmark.commerce.InvoiceData;
 import de.lyserra.zahnmark.commerce.Position;
 import de.lyserra.zahnmark.commerce.RegisterActions;
 import de.lyserra.zahnmark.currency.Authenticity;
+import de.lyserra.zahnmark.slot.CoinSlotBlock;
+import de.lyserra.zahnmark.slot.CoinSlotBlockEntity;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.mint.MintingLogic;
 import de.lyserra.zahnmark.note.NoteValue;
@@ -60,6 +62,37 @@ public final class CommerceTests {
 
     private static int count(ServerPlayer player, Denomination denomination) {
         return player.getInventory().countItem(ZmItems.COINS.get(denomination).get());
+    }
+
+    @GameTest(template = EMPTY)
+    public static void coinSlotSignalsOnlyForRealMoney(GameTestHelper helper) {
+        Ledger ledger = Bank.get(helper.getLevel().getServer());
+        ServerPlayer owner = player(helper, "zm-slot-owner");
+        ServerPlayer guest = player(helper, "zm-slot-guest");
+        String iban = ledger.open(owner.getUUID(), "zm-slot-owner", "Automat", 3, new Random()).account().iban();
+        helper.setBlock(SPOT, ZmBlocks.COIN_SLOT.get());
+        CoinSlotBlockEntity slot = (CoinSlotBlockEntity) helper.getBlockEntity(SPOT);
+        slot.setOwner(owner.getUUID());
+        helper.assertTrue(slot.configure(guest, 15, 1, iban) == Result.NOT_OWNER, "only the owner sets it up");
+        helper.assertTrue(slot.configure(owner, 15, 1, iban).ok(), "the owner sets price and account");
+
+        ItemStack forged = MintingLogic.result(new ItemStack(ZmItems.FORGED_SEAL_STAMP.get()),
+                MintingLogic.result(new ItemStack(ZmItems.MOTIF_STAMP.get()),
+                        new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get())).orElseThrow()).orElseThrow();
+        helper.assertTrue(!slot.pay(guest, forged).ok() && forged.getCount() == 1
+                && !helper.getBlockState(SPOT).getValue(CoinSlotBlock.POWERED), "forged coins buy nothing");
+        ItemStack small = Currency.circulating(Denomination.STUEBER, 14);
+        helper.assertTrue(!slot.pay(guest, small).ok() && small.getCount() == 14, "too little buys nothing");
+        ItemStack coins = Currency.circulating(Denomination.GROSCHEN, 3);
+        helper.assertTrue(slot.pay(guest, coins).ok() && coins.getCount() == 1
+                && count(guest, Denomination.STUEBER) == 5 && ledger.find(iban).orElseThrow().balance() == 15,
+                "the price is taken, change returned, the account credited");
+        helper.assertTrue(helper.getBlockState(SPOT).getValue(CoinSlotBlock.POWERED), "the signal is on");
+        helper.assertTrue(!slot.pay(guest, coins).ok() && coins.getCount() == 1, "no second payment while it runs");
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(!helper.getBlockState(SPOT).getValue(CoinSlotBlock.POWERED), "and off again after its time");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = EMPTY)

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,powered=false": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 90
+    },
+    "facing=north,powered=false": {
+      "model": "zahnmark:block/coin_slot"
+    },
+    "facing=north,powered=true": {
+      "model": "zahnmark:block/coin_slot"
+    },
+    "facing=south,powered=false": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "zahnmark:block/coin_slot",
+      "y": 270
+    }
+  }
+}

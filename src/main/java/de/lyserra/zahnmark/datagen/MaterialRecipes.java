@@ -128,6 +128,10 @@ final class MaterialRecipes extends RecipeProvider {
                 .requires(Items.PAPER, 3).requires(Items.LEATHER)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/checkbook"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmBlocks.COIN_SLOT)
+                .requires(brassSheet).requires(Items.REDSTONE).requires(AllItems.ANDESITE_ALLOY)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/coin_slot"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

@@ -5,6 +5,7 @@ import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.bank.BankCounterBlockEntity;
 import de.lyserra.zahnmark.mint.office.MintOfficeBlockEntity;
 import de.lyserra.zahnmark.note.PrintingPressBlockEntity;
+import de.lyserra.zahnmark.slot.CoinSlotBlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import de.lyserra.zahnmark.commerce.CashRegisterBlockEntity;
@@ -20,6 +21,11 @@ public final class ZmBlockEntities {
     public static final BlockEntityEntry<PrintingPressBlockEntity> PRINTING_PRESS = Zahnmark.REGISTRATE
             .blockEntity("printing_press", PrintingPressBlockEntity::new)
             .validBlocks(ZmBlocks.PRINTING_PRESS)
+            .register();
+
+    public static final BlockEntityEntry<CoinSlotBlockEntity> COIN_SLOT = Zahnmark.REGISTRATE
+            .blockEntity("coin_slot", CoinSlotBlockEntity::new)
+            .validBlocks(ZmBlocks.COIN_SLOT)
             .register();
 
     public static final BlockEntityEntry<BankCounterBlockEntity> BANK_COUNTER = Zahnmark.REGISTRATE
