@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "tag": "c:chests/wooden"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    " B ",
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:mailbox"
+  }
+}

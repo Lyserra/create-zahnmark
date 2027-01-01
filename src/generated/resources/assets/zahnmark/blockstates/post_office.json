@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "zahnmark:block/post_office",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "zahnmark:block/post_office"
+    },
+    "facing=south": {
+      "model": "zahnmark:block/post_office",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zahnmark:block/post_office",
+      "y": 270
+    }
+  }
+}

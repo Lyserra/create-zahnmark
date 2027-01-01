@@ -41,8 +41,10 @@ public final class ClientHooks {
 
     public static void deviceView(DeviceViewPayload view) {
         Minecraft minecraft = Minecraft.getInstance();
+        boolean sameLetterMode = !(minecraft.screen instanceof LetterScreen letter)
+                || letter.writing() == view.screen().equals("letter_write");
         if (minecraft.screen instanceof DeviceScreen screen && screen.pos().equals(view.pos())
-                && screen.getClass() == screenClass(view.screen())) {
+                && screen.getClass() == screenClass(view.screen()) && sameLetterMode) {
             screen.update(view.data());
             return;
         }
@@ -51,6 +53,10 @@ public final class ClientHooks {
             case "checkbook" -> new CheckbookScreen(view);
             case "check" -> new CheckScreen(view);
             case "coin_slot" -> new CoinSlotScreen(view);
+            case "letter_write" -> new LetterScreen(view, true);
+            case "letter_read" -> new LetterScreen(view, false);
+            case "mail" -> new MailScreen(view);
+            case "post_office" -> new PostOfficeScreen(view);
             default -> null;
         };
         if (screen != null) {
@@ -64,6 +70,9 @@ public final class ClientHooks {
             case "checkbook" -> CheckbookScreen.class;
             case "check" -> CheckScreen.class;
             case "coin_slot" -> CoinSlotScreen.class;
+            case "letter_write", "letter_read" -> LetterScreen.class;
+            case "mail" -> MailScreen.class;
+            case "post_office" -> PostOfficeScreen.class;
             default -> null;
         };
     }

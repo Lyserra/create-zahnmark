@@ -2,6 +2,7 @@ package de.lyserra.zahnmark;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import de.lyserra.zahnmark.bank.Payroll;
+import de.lyserra.zahnmark.post.Post;
 import de.lyserra.zahnmark.colony.ColonyMints;
 import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.datagen.ZmDatagen;
@@ -48,6 +49,7 @@ public final class Zahnmark {
         NeoForge.EVENT_BUS.register(WalletEvents.class);
         NeoForge.EVENT_BUS.register(MintingEvents.class);
         NeoForge.EVENT_BUS.register(Payroll.class);
+        NeoForge.EVENT_BUS.register(Post.class);
         NeoForge.EVENT_BUS.register(SafeActions.class);
     }
 

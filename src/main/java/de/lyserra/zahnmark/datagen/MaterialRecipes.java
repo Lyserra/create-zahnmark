@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.post.ParcelSize;
 import de.lyserra.zahnmark.colony.SealStampRecipe;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import de.lyserra.zahnmark.registry.ZmBlocks;
@@ -132,6 +133,34 @@ final class MaterialRecipes extends RecipeProvider {
                 .requires(brassSheet).requires(Items.REDSTONE).requires(AllItems.ANDESITE_ALLOY)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/coin_slot"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.LETTER_PAPER, 3)
+                .requires(Items.PAPER, 3).requires(Items.FEATHER)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/letter_paper"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.PARCELS.get(ParcelSize.SMALL), 2)
+                .requires(Items.PAPER, 2).requires(Items.STRING)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/small_parcel"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.PARCELS.get(ParcelSize.MEDIUM), 2)
+                .requires(Items.PAPER, 4).requires(Items.STRING)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/medium_parcel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmItems.PARCELS.get(ParcelSize.LARGE), 2)
+                .pattern("PSP").pattern("P P").pattern("PPP")
+                .define('P', Items.PAPER).define('S', Items.STRING)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/large_parcel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MAILBOX)
+                .pattern(" B ").pattern("ICI").pattern("III")
+                .define('B', brassSheet).define('I', AllItems.IRON_SHEET).define('C', Tags.Items.CHESTS_WOODEN)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/mailbox"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.POST_OFFICE)
+                .pattern("BBB").pattern("CAC").pattern("PPP")
+                .define('B', brassSheet).define('C', Tags.Items.CHESTS_WOODEN).define('A', AllBlocks.ANDESITE_CASING)
+                .define('P', net.minecraft.tags.ItemTags.PLANKS)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/post_office"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

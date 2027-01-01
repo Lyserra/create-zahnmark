@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "zahnmark:block/mailbox",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "zahnmark:block/mailbox"
+    },
+    "facing=south": {
+      "model": "zahnmark:block/mailbox",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zahnmark:block/mailbox",
+      "y": 270
+    }
+  }
+}

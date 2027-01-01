@@ -13,6 +13,9 @@ import de.lyserra.zahnmark.colony.ColonyCertificateItem;
 import de.lyserra.zahnmark.check.CheckItem;
 import de.lyserra.zahnmark.check.CheckbookItem;
 import de.lyserra.zahnmark.item.HintItem;
+import de.lyserra.zahnmark.post.LetterItem;
+import de.lyserra.zahnmark.post.ParcelItem;
+import de.lyserra.zahnmark.post.ParcelSize;
 import de.lyserra.zahnmark.mint.LoupeItem;
 import de.lyserra.zahnmark.mint.office.MintLinkItem;
 import de.lyserra.zahnmark.note.NoteItem;
@@ -71,6 +74,20 @@ public final class ZmItems {
                     .model(prov.withExistingParent("item/check_bounced", "item/generated")
                             .texture("layer0", prov.modLoc("item/check_bounced"))).end())
             .register();
+    public static final ItemEntry<LetterItem> LETTER_PAPER = Zahnmark.REGISTRATE
+            .item("letter_paper", p -> new LetterItem(LetterItem.Stage.PAPER, p)).register();
+    public static final ItemEntry<LetterItem> SEALED_LETTER = tool("sealed_letter", p -> new LetterItem(LetterItem.Stage.SEALED, p));
+    public static final ItemEntry<LetterItem> OPENED_LETTER = tool("opened_letter", p -> new LetterItem(LetterItem.Stage.OPENED, p));
+    public static final ItemEntry<Item> POSTAGE_STAMP = simple("postage_stamp");
+    public static final Map<ParcelSize, ItemEntry<ParcelItem>> PARCELS = new EnumMap<>(ParcelSize.class);
+
+    static {
+        for (ParcelSize size : ParcelSize.values()) {
+            PARCELS.put(size, Zahnmark.REGISTRATE.item(size.name().toLowerCase(java.util.Locale.ROOT) + "_parcel",
+                    p -> new ParcelItem(size, p)).properties(p -> p.stacksTo(16)).register());
+        }
+    }
+
     public static final ItemEntry<Item> SECURITY_PULP = simple("security_pulp");
     public static final ItemEntry<Item> SECURITY_PAPER = simple("security_paper");
     public static final ItemEntry<Item> PRINTING_INK = simple("printing_ink");

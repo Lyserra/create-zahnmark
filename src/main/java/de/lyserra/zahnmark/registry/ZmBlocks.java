@@ -4,6 +4,7 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
 import de.lyserra.zahnmark.note.PrintingPressBlock;
+import de.lyserra.zahnmark.post.PostBlock;
 import de.lyserra.zahnmark.slot.CoinSlotBlock;
 import net.minecraft.tags.TagKey;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -110,6 +111,20 @@ public final class ZmBlocks {
                     prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
+
+    public static final BlockEntry<PostBlock> MAILBOX = post("mailbox", true);
+    public static final BlockEntry<PostBlock> POST_OFFICE = post("post_office", false);
+
+    private static BlockEntry<PostBlock> post(String name, boolean mailbox) {
+        return REGISTRATE.block(name, p -> new PostBlock(mailbox, p))
+                .initialProperties(SharedProperties::stone)
+                .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
+                .transform(TagGen.pickaxeOnly())
+                .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                        prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+                .simpleItem()
+                .register();
+    }
 
     public static final Map<SafeTier, BlockEntry<SafeBlock>> SAFES = new EnumMap<>(SafeTier.class);
 
