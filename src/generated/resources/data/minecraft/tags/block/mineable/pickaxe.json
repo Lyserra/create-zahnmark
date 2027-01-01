@@ -7,6 +7,9 @@
     "zahnmark:minting_press",
     "zahnmark:bank_counter",
     "zahnmark:cash_register",
-    "zahnmark:money_counter"
+    "zahnmark:money_counter",
+    "zahnmark:small_safe",
+    "zahnmark:safe",
+    "zahnmark:large_safe"
   ]
 }

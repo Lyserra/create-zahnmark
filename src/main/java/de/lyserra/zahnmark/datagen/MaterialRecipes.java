@@ -6,6 +6,7 @@ import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmItems;
 import de.lyserra.zahnmark.registry.ZmTags;
+import de.lyserra.zahnmark.safe.SafeTier;
 import de.lyserra.zahnmark.wallet.WalletTier;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -98,6 +99,25 @@ final class MaterialRecipes extends RecipeProvider {
                 .define('C', AllBlocks.ANDESITE_CASING)
                 .unlockedBy("has_item", has(ZmItems.LOUPE))
                 .save(out, Zahnmark.id("crafting/money_counter"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.SAFES.get(SafeTier.SMALL))
+                .pattern("III").pattern("ICI").pattern("III")
+                .define('I', ironSheet).define('C', Tags.Items.CHESTS_WOODEN)
+                .unlockedBy("has_item", has(ironSheet))
+                .save(out, Zahnmark.id("crafting/small_safe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.SAFES.get(SafeTier.MEDIUM))
+                .pattern("BBB").pattern("BSB").pattern("BBB")
+                .define('B', brassSheet).define('S', ZmBlocks.SAFES.get(SafeTier.SMALL))
+                .unlockedBy("has_item", has(ZmBlocks.SAFES.get(SafeTier.SMALL)))
+                .save(out, Zahnmark.id("crafting/safe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.SAFES.get(SafeTier.LARGE))
+                .pattern("GGG").pattern("GSG").pattern("GGG")
+                .define('G', ZmTags.commonItem("plates/gold")).define('S', ZmBlocks.SAFES.get(SafeTier.MEDIUM))
+                .unlockedBy("has_item", has(ZmBlocks.SAFES.get(SafeTier.MEDIUM)))
+                .save(out, Zahnmark.id("crafting/large_safe"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.INVOICE_FORM)
+                .requires(Items.PAPER).requires(Items.INK_SAC)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/invoice_form"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
                 .pattern("BBB").pattern("CPC").pattern("ASA")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)

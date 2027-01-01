@@ -9,6 +9,7 @@ import de.lyserra.zahnmark.registry.ZmBlockEntities;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmLang;
 import de.lyserra.zahnmark.registry.ZmMenus;
+import de.lyserra.zahnmark.safe.SafeActions;
 import de.lyserra.zahnmark.wallet.WalletEvents;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -41,6 +42,7 @@ public final class Zahnmark {
         modEventBus.addListener(ZmNetwork::register);
         NeoForge.EVENT_BUS.addListener(ZmCommands::register);
         NeoForge.EVENT_BUS.register(WalletEvents.class);
+        NeoForge.EVENT_BUS.register(SafeActions.class);
     }
 
     public static ResourceLocation id(String path) {

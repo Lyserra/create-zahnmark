@@ -3,6 +3,8 @@ package de.lyserra.zahnmark.registry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import de.lyserra.zahnmark.bank.BankCardItem;
+import de.lyserra.zahnmark.commerce.InvoiceFormItem;
+import de.lyserra.zahnmark.commerce.InvoiceItem;
 import de.lyserra.zahnmark.commerce.ReceiptItem;
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
@@ -61,6 +63,10 @@ public final class ZmItems {
     public static final ItemEntry<BankCardItem> BANK_CARD = tool("bank_card", BankCardItem::new);
 
     public static final ItemEntry<ReceiptItem> RECEIPT = tool("receipt", ReceiptItem::new);
+
+    public static final ItemEntry<InvoiceFormItem> INVOICE_FORM = Zahnmark.REGISTRATE
+            .item("invoice_form", InvoiceFormItem::new).register();
+    public static final ItemEntry<InvoiceItem> INVOICE = tool("invoice", InvoiceItem::new);
 
     private ZmItems() {
     }

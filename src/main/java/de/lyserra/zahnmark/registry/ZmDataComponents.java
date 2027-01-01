@@ -5,6 +5,7 @@ import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.currency.Seal;
 import de.lyserra.zahnmark.bank.CardData;
+import de.lyserra.zahnmark.commerce.InvoiceData;
 import de.lyserra.zahnmark.commerce.ReceiptData;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -33,6 +34,9 @@ public final class ZmDataComponents {
 
     public static final Supplier<DataComponentType<ReceiptData>> RECEIPT = COMPONENTS.registerComponentType("receipt",
             b -> b.persistent(ReceiptData.CODEC).networkSynchronized(ReceiptData.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<InvoiceData>> INVOICE = COMPONENTS.registerComponentType("invoice",
+            b -> b.persistent(InvoiceData.CODEC).networkSynchronized(InvoiceData.STREAM_CODEC));
 
     private ZmDataComponents() {
     }

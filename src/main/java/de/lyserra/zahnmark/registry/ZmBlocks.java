@@ -8,6 +8,13 @@ import de.lyserra.zahnmark.bank.BankCounterBlock;
 import de.lyserra.zahnmark.commerce.CashRegisterBlock;
 import de.lyserra.zahnmark.commerce.MoneyCounterBlock;
 import de.lyserra.zahnmark.mint.press.MintingPressBlock;
+import de.lyserra.zahnmark.safe.SafeBlock;
+import de.lyserra.zahnmark.safe.SafeTier;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.MapColor;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -79,6 +86,25 @@ public final class ZmBlocks {
                     prov.modLoc("block/money_counter_top"))))
             .simpleItem()
             .register();
+
+    public static final Map<SafeTier, BlockEntry<SafeBlock>> SAFES = new EnumMap<>(SafeTier.class);
+
+    static {
+        for (SafeTier tier : SafeTier.values()) {
+            SAFES.put(tier, REGISTRATE.block(tier.id(), p -> new SafeBlock(tier, p))
+                    .initialProperties(SharedProperties::netheriteMetal)
+                    .properties(p -> p.strength(30, 3_600_000).pushReaction(PushReaction.BLOCK))
+                    .transform(TagGen.pickaxeOnly())
+                    .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE,
+                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
+                    .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
+                            prov.modLoc("block/" + ctx.getName() + "_side"),
+                            prov.modLoc("block/safe_top"),
+                            prov.modLoc("block/safe_top"))))
+                    .simpleItem()
+                    .register());
+        }
+    }
 
     private ZmBlocks() {
     }

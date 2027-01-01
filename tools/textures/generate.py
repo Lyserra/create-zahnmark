@@ -384,6 +384,37 @@ def device_face(kind):
     return img
 
 
+def safe_face(trim, door):
+    img = machine_face("plainsafe")
+    px = img.load()
+    if door:
+        for y in range(2, 14):
+            for x in range(2, 14):
+                edge = x in (2, 13) or y in (2, 13)
+                px[x, y] = rgb(IRON[1] if edge else IRON[3 if (x + y) % 7 else 4])
+        for y in range(5, 11):
+            for x in range(5, 11):
+                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+                if d <= 8:
+                    px[x, y] = rgb(trim[1 if d > 5 else 6 if x + y < 15 else 4])
+        for y in (4, 11):
+            px[12, y] = rgb(trim[5])
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px[x, y] = rgb(trim[5])
+    return img
+
+
+def invoice(signed):
+    img = receipt()
+    for y in range(13, 14):
+        for x in range(4, 12):
+            img.putpixel((x, y), rgb("#b9b39f"))
+    if signed:
+        for x, y in ((8, 11), (9, 10), (10, 11), (9, 11), (9, 12)):
+            img.putpixel((x, y), rgb("#a02a2a"))
+    return img
+
+
 def receipt():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     paper = ["#8a8474", "#b9b39f", "#dcd7c4", "#f2eedf", "#ffffff"]
@@ -542,6 +573,12 @@ def build():
         "block/bank_counter_top": counter_face("top"),
         "block/bank_counter_bottom": counter_face("bottom"),
         "item/receipt": receipt(),
+        "item/invoice_form": invoice(False),
+        "item/invoice": invoice(True),
+        "block/small_safe_side": safe_face(IRON, True),
+        "block/safe_side": safe_face(BRASS, True),
+        "block/large_safe_side": safe_face(GOLD, True),
+        "block/safe_top": safe_face(IRON, False),
         "block/cash_register_side": device_face("register_side"),
         "block/cash_register_top": device_face("register_top"),
         "block/money_counter_side": device_face("counter_side"),
