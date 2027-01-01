@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "tag": "c:plates/gold"
+    },
+    "L": {
+      "tag": "c:leathers"
+    },
+    "W": {
+      "item": "zahnmark:wallet"
+    }
+  },
+  "pattern": [
+    " G ",
+    "LWL",
+    " L "
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:large_wallet"
+  }
+}

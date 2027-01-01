@@ -20,6 +20,8 @@ COIN_SILVER = ["#2f3347", "#474d66", "#636b85", "#8690a6", "#a9b3c4", "#c9d1dc",
 COINS = {"stueber": BRASS, "groschen": COPPER, "taler": COIN_SILVER, "dukat": GOLD}
 WOOD = ["#3b2416", "#5a3a22", "#7b5231", "#9c6d42", "#bd8c5a"]
 IRON = ["#26282d", "#3b3e45", "#565a62", "#757981", "#93979e", "#b0b3b9", "#cccfd3", "#e6e7ea", "#ffffff"]
+LEATHER = ["#3a2015", "#56301d", "#774427", "#955a33", "#b17243", "#c98b58", "#deaa77", "#efcb9f", "#fbe9cf"]
+CORD = ["#5a4a36", "#7d6a4e", "#a08a68", "#c2ad88", "#e0d0ae"]
 ROCK = ["#2b2d38", "#3f424d", "#565964", "#6f727b", "#8b8d93"]
 
 
@@ -198,6 +200,25 @@ LOUPE = """
 ................
 """
 
+POUCH = """
+................
+................
+.....22..22.....
+....267226762...
+.....2666662....
+......bddb......
+.....26777652...
+....2678766541..
+...267776665541.
+...267766655441.
+...266665554431.
+...156655544431.
+...145555444320.
+....1444443320..
+.....00000000...
+................
+"""
+
 ORE_SPOTS = [(1, 1, "abbb/.bbb"), (8, 1, "abb"), (12, 2, ".abb/abbb"), (5, 4, "abb/.bb"), (0, 6, "ab"),
              (9, 6, "abbb./.bbbb"), (3, 8, "abbb/.bb."), (13, 9, "abb/.bb"), (7, 10, "ab"), (1, 11, ".ab/abbb"),
              (9, 12, "abbb/.bbb"), (5, 14, "abb"), (14, 14, "ab")]
@@ -323,6 +344,23 @@ def coin_stack(ramp, piles):
     return img
 
 
+def pouch(trim, emblem):
+    img = template(POUCH, LEATHER, trim)
+    if emblem:
+        for (x, y), shade in {(7, 9): 3, (8, 9): 4, (7, 10): 1, (8, 10): 3}.items():
+            img.putpixel((x, y), rgb(trim[shade]))
+    return img
+
+
+def slot_icon(art):
+    img = template(art, LEATHER, CORD)
+    for y in range(16):
+        for x in range(16):
+            if img.getpixel((x, y))[3]:
+                img.putpixel((x, y), (55, 55, 55, 120))
+    return img
+
+
 def storage_block():
     img = Image.new("RGBA", (16, 16))
     px = img.load()
@@ -387,6 +425,10 @@ def build():
         "block/silver_block": storage_block(),
         "block/raw_silver_block": raw_block(11),
         "block/silver_ore_overlay": ore_overlay(),
+        "item/small_wallet": pouch(CORD, False),
+        "item/wallet": pouch(BRASS[2:7], True),
+        "item/large_wallet": pouch(GOLD[2:7], True),
+        "slot/empty_wallet_slot": slot_icon(POUCH),
         "item/punch_stamp": template(STAMP, IRON, WOOD),
         "item/motif_stamp": template(STAMP, BRASS, WOOD),
         "item/seal_stamp": template(STAMP, GOLD, ["#3a0f12", "#5e161b", "#8a2026", "#b52e33", "#d64a4a"]),

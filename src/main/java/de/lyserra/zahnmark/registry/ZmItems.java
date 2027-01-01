@@ -8,6 +8,8 @@ import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.mint.LoupeItem;
 import de.lyserra.zahnmark.mint.MotifStampItem;
 import de.lyserra.zahnmark.mint.SealStampItem;
+import de.lyserra.zahnmark.wallet.WalletItem;
+import de.lyserra.zahnmark.wallet.WalletTier;
 import java.util.EnumMap;
 import java.util.Map;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
@@ -41,6 +43,17 @@ public final class ZmItems {
     public static final ItemEntry<MotifStampItem> MOTIF_STAMP = tool("motif_stamp", MotifStampItem::new);
     public static final ItemEntry<SealStampItem> SEAL_STAMP = tool("seal_stamp", SealStampItem::new);
     public static final ItemEntry<LoupeItem> LOUPE = tool("loupe", LoupeItem::new);
+
+    public static final Map<WalletTier, ItemEntry<WalletItem>> WALLETS = new EnumMap<>(WalletTier.class);
+
+    static {
+        for (WalletTier tier : WalletTier.values()) {
+            WALLETS.put(tier, Zahnmark.REGISTRATE.item(tier.id(), p -> new WalletItem(tier, p))
+                    .properties(p -> p.stacksTo(1))
+                    .tag(ZmTags.WALLETS, ZmTags.CURIOS_WALLET)
+                    .register());
+        }
+    }
 
     private ZmItems() {
     }

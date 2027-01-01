@@ -13,6 +13,9 @@ public final class ZmTags {
 
     public static final TagKey<Item> COINS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("zahnmark", "coins"));
 
+    public static final TagKey<Item> WALLETS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("zahnmark", "wallets"));
+    public static final TagKey<Item> CURIOS_WALLET = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "wallet"));
+
     private ZmTags() {
     }
 

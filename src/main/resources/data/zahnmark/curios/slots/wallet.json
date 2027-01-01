@@ -1,0 +1,9 @@
+{
+  "size": 1,
+  "order": 150,
+  "icon": "zahnmark:slot/empty_wallet_slot",
+  "validators": [
+    "curios:tag"
+  ],
+  "drop_rule": "ALWAYS_DROP"
+}

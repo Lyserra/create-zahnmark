@@ -4,10 +4,12 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import de.lyserra.zahnmark.command.ZmCommands;
 import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.datagen.ZmDatagen;
+import de.lyserra.zahnmark.network.ZmNetwork;
 import de.lyserra.zahnmark.registry.ZmBlockEntities;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmLang;
 import de.lyserra.zahnmark.registry.ZmMenus;
+import de.lyserra.zahnmark.wallet.WalletEvents;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,7 +38,9 @@ public final class Zahnmark {
         container.registerConfig(ModConfig.Type.SERVER, ZmConfig.SPEC);
         modEventBus.addListener(ZmDatagen::gatherData);
         modEventBus.addListener(ZmBlockEntities::registerCapabilities);
+        modEventBus.addListener(ZmNetwork::register);
         NeoForge.EVENT_BUS.addListener(ZmCommands::register);
+        NeoForge.EVENT_BUS.register(WalletEvents.class);
     }
 
     public static ResourceLocation id(String path) {

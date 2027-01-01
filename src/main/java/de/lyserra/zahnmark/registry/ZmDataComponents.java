@@ -4,7 +4,9 @@ import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.currency.Seal;
+import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +22,9 @@ public final class ZmDataComponents {
             b -> b.persistent(Motif.CODEC).networkSynchronized(Motif.STREAM_CODEC));
     public static final Supplier<DataComponentType<Seal>> SEAL = COMPONENTS.registerComponentType("seal",
             b -> b.persistent(Seal.CODEC).networkSynchronized(Seal.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<UUID>> WALLET_ID = COMPONENTS.registerComponentType("wallet_id",
+            b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
     private ZmDataComponents() {
     }

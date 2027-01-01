@@ -6,6 +6,7 @@ import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmItems;
 import de.lyserra.zahnmark.registry.ZmTags;
+import de.lyserra.zahnmark.wallet.WalletTier;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -59,6 +60,22 @@ final class MaterialRecipes extends RecipeProvider {
                 .define('S', Tags.Items.RODS_WOODEN)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/loupe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.WALLETS.get(WalletTier.SMALL))
+                .pattern(" S ").pattern("L L").pattern(" L ")
+                .define('S', Tags.Items.STRINGS).define('L', Tags.Items.LEATHERS)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/small_wallet"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.WALLETS.get(WalletTier.MEDIUM))
+                .pattern(" B ").pattern("LWL").pattern(" L ")
+                .define('B', brassSheet).define('L', Tags.Items.LEATHERS).define('W', ZmItems.WALLETS.get(WalletTier.SMALL))
+                .unlockedBy("has_item", has(ZmItems.WALLETS.get(WalletTier.SMALL)))
+                .save(out, Zahnmark.id("crafting/wallet"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.WALLETS.get(WalletTier.LARGE))
+                .pattern(" G ").pattern("LWL").pattern(" L ")
+                .define('G', ZmTags.commonItem("plates/gold")).define('L', Tags.Items.LEATHERS)
+                .define('W', ZmItems.WALLETS.get(WalletTier.MEDIUM))
+                .unlockedBy("has_item", has(ZmItems.WALLETS.get(WalletTier.MEDIUM)))
+                .save(out, Zahnmark.id("crafting/large_wallet"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
                 .pattern("BBB").pattern("CPC").pattern("ASA")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)
