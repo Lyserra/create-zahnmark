@@ -45,13 +45,12 @@ public final class Post {
         return ItemStack.EMPTY;
     }
 
-    public static int stampsNeeded(ItemStack mail, MailTier tier) {
-        int base = mail.getItem() instanceof ParcelItem parcel ? parcel.size().stamps() : LETTER_STAMPS;
-        return base * tier.postageFactor();
+    public static int stampsNeeded(ItemStack mail) {
+        return mail.getItem() instanceof ParcelItem parcel ? parcel.size().stamps() : LETTER_STAMPS;
     }
 
-    private static int stamps(Inventory inventory) {
-        return inventory.countItem(ZmItems.POSTAGE_STAMP.get());
+    public static int stamps(ServerPlayer player, MailTier tier) {
+        return player.getInventory().countItem(ZmItems.STAMPS.get(tier).get());
     }
 
     /** Franks the mail with stamps from the sender's inventory and hands it to the post. */
@@ -68,12 +67,13 @@ public final class Post {
             }
             address = new Address(player.getGameProfile().getName(), recipient.get().id(), recipient.get().name());
         }
-        int needed = stampsNeeded(mail, tier);
-        if (stamps(player.getInventory()) < needed) {
+        int needed = stampsNeeded(mail);
+        if (stamps(player, tier) < needed) {
             return Outcome.NOT_FRANKED;
         }
         ItemStack sent = mail.copyWithCount(1);
         sent.set(ZmDataComponents.ADDRESS, address);
+        sent.set(ZmDataComponents.POSTMARK, tier.id());
         if (!registry.send(address.recipient(), sent, player.server.overworld().getGameTime() + tier.ticks())) {
             return Outcome.BOX_FULL;
         }
@@ -81,7 +81,7 @@ public final class Post {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize() && needed > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack.is(ZmItems.POSTAGE_STAMP.get())) {
+            if (stack.is(ZmItems.STAMPS.get(tier).get())) {
                 int used = Math.min(needed, stack.getCount());
                 stack.shrink(used);
                 needed -= used;

@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.post.MailTier;
 import de.lyserra.zahnmark.post.ParcelSize;
 import de.lyserra.zahnmark.colony.SealStampRecipe;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
@@ -172,6 +173,35 @@ final class MaterialRecipes extends RecipeProvider {
                 .define('P', Items.PISTON)
                 .unlockedBy("has_item", has(ZmBlocks.PNEUMATIC_TUBE))
                 .save(out, Zahnmark.id("crafting/tube_station"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_PAPER, 3)
+                .requires(Items.PAPER, 3).requires(Items.SLIME_BALL)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/stamp_paper"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_PAPER, 3)
+                .requires(Items.PAPER, 3).requires(Items.HONEY_BOTTLE)
+                .unlockedBy("has_item", has(Items.PAPER))
+                .save(out, Zahnmark.id("crafting/stamp_paper_from_honey"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_INKS.get(MailTier.FAST))
+                .requires(Items.INK_SAC).requires(Items.RED_DYE).requires(Items.REDSTONE).requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_item", has(Items.INK_SAC))
+                .save(out, Zahnmark.id("crafting/red_printing_ink"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_INKS.get(MailTier.EXPRESS))
+                .requires(Items.INK_SAC).requires(Items.YELLOW_DYE).requires(Items.GLOWSTONE_DUST)
+                .requires(Tags.Items.NUGGETS_GOLD).requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_item", has(Items.INK_SAC))
+                .save(out, Zahnmark.id("crafting/gold_printing_ink"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_PLATES.get(MailTier.NORMAL))
+                .requires(brassSheet).requires(Tags.Items.NUGGETS_IRON)
+                .unlockedBy("has_item", has(ZmItems.STAMP_PAPER))
+                .save(out, Zahnmark.id("crafting/stamp_plate_normal"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_PLATES.get(MailTier.FAST))
+                .requires(brassSheet).requires(Tags.Items.NUGGETS_GOLD).requires(Items.REDSTONE)
+                .unlockedBy("has_item", has(ZmItems.STAMP_PAPER))
+                .save(out, Zahnmark.id("crafting/stamp_plate_fast"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.STAMP_PLATES.get(MailTier.EXPRESS))
+                .requires(brassSheet).requires(Tags.Items.GEMS_DIAMOND).requires(ZmTags.commonItem("nuggets/silver"))
+                .unlockedBy("has_item", has(ZmItems.STAMP_PAPER))
+                .save(out, Zahnmark.id("crafting/stamp_plate_express"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

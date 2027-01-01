@@ -1,24 +1,25 @@
 package de.lyserra.zahnmark.post;
 
+import java.util.Locale;
+
+/** How fast mail travels. Each speed has its own stamp. */
 public enum MailTier {
-    NORMAL(3 * 60 * 20, 1),
-    FAST(60 * 20, 2),
-    EXPRESS(0, 4);
+    NORMAL(3 * 60 * 20),
+    FAST(60 * 20),
+    EXPRESS(0);
 
     private final int ticks;
-    private final int postageFactor;
 
-    MailTier(int ticks, int postageFactor) {
+    MailTier(int ticks) {
         this.ticks = ticks;
-        this.postageFactor = postageFactor;
     }
 
     public int ticks() {
         return ticks;
     }
 
-    public int postageFactor() {
-        return postageFactor;
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
     }
 
     public static MailTier byIndex(long index) {

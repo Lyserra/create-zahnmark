@@ -27,7 +27,7 @@ public class MailScreen extends DeviceScreen {
         }
         for (MailTier tier : MailTier.values()) {
             button(Component.translatable("zahnmark.post.tier." + tier.name().toLowerCase(java.util.Locale.ROOT)),
-                    10, 60 + tier.ordinal() * 20, 70, () -> request("send", recipient == null ? "" : recipient.getValue(), tier.ordinal()));
+                    10, 60 + tier.ordinal() * 20, 62, () -> request("send", recipient == null ? "" : recipient.getValue(), tier.ordinal()));
         }
     }
 
@@ -40,12 +40,11 @@ public class MailScreen extends DeviceScreen {
             }
             for (MailTier tier : MailTier.values()) {
                 int seconds = data.getInt("seconds" + tier.ordinal());
-                label(graphics, Component.translatable("zahnmark.post.cost", data.getInt("stamps" + tier.ordinal()),
+                label(graphics, Component.translatable("zahnmark.post.cost", data.getInt("stamps"),
                         seconds == 0 ? Component.translatable("zahnmark.post.instant")
-                                : Component.translatable("zahnmark.post.minutes", seconds / 60)).getString(),
-                        86, 64 + tier.ordinal() * 20, TEXT);
+                                : Component.translatable("zahnmark.post.minutes", seconds / 60),
+                        data.getInt("owned" + tier.ordinal())).getString(), 76, 64 + tier.ordinal() * 20, TEXT);
             }
-            labelRight(graphics, Component.translatable("zahnmark.post.owned", data.getInt("owned")).getString(), 210, 22, 0x606060);
         }
         String key = data.getString("message");
         if (!key.isEmpty()) {

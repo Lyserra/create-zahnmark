@@ -95,6 +95,11 @@ public class ParcelItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         Address address = stack.get(ZmDataComponents.ADDRESS);
+        String postmark = stack.get(ZmDataComponents.POSTMARK);
+        if (postmark != null) {
+            tooltip.add(Component.translatable("zahnmark.post.franked",
+                    Component.translatable("zahnmark.post.tier." + postmark)).withStyle(ChatFormatting.DARK_RED));
+        }
         int used = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).getSlots();
         if (address != null) {
             tooltip.add(Component.translatable("zahnmark.post.from_to", address.sender(), address.recipientName())

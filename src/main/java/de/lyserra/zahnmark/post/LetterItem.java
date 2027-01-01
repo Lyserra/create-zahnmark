@@ -96,6 +96,11 @@ public class LetterItem extends Item implements HeldDevice {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         Address address = stack.get(ZmDataComponents.ADDRESS);
+        String postmark = stack.get(ZmDataComponents.POSTMARK);
+        if (postmark != null) {
+            tooltip.add(Component.translatable("zahnmark.post.franked",
+                    Component.translatable("zahnmark.post.tier." + postmark)).withStyle(ChatFormatting.DARK_RED));
+        }
         if (address != null) {
             tooltip.add(Component.translatable("zahnmark.post.from_to", address.sender(), address.recipientName())
                     .withStyle(ChatFormatting.GRAY));

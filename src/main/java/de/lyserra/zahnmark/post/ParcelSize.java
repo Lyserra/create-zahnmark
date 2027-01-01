@@ -1,9 +1,9 @@
 package de.lyserra.zahnmark.post;
 
 public enum ParcelSize {
-    SMALL(3, 2),
-    MEDIUM(6, 4),
-    LARGE(9, 6);
+    SMALL(3, 1),
+    MEDIUM(6, 2),
+    LARGE(9, 3);
 
     private final int slots;
     private final int stamps;

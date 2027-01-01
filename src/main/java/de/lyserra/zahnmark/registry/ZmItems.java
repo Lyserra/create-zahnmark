@@ -14,6 +14,7 @@ import de.lyserra.zahnmark.check.CheckItem;
 import de.lyserra.zahnmark.check.CheckbookItem;
 import de.lyserra.zahnmark.item.HintItem;
 import de.lyserra.zahnmark.post.LetterItem;
+import de.lyserra.zahnmark.post.MailTier;
 import de.lyserra.zahnmark.post.ParcelItem;
 import de.lyserra.zahnmark.post.ParcelSize;
 import de.lyserra.zahnmark.mint.LoupeItem;
@@ -78,7 +79,24 @@ public final class ZmItems {
             .item("letter_paper", p -> new LetterItem(LetterItem.Stage.PAPER, p)).register();
     public static final ItemEntry<LetterItem> SEALED_LETTER = tool("sealed_letter", p -> new LetterItem(LetterItem.Stage.SEALED, p));
     public static final ItemEntry<LetterItem> OPENED_LETTER = tool("opened_letter", p -> new LetterItem(LetterItem.Stage.OPENED, p));
-    public static final ItemEntry<Item> POSTAGE_STAMP = simple("postage_stamp");
+    public static final ItemEntry<Item> STAMP_PAPER = simple("stamp_paper");
+    public static final Map<MailTier, ItemEntry<Item>> STAMP_INKS = new EnumMap<>(MailTier.class);
+    public static final Map<MailTier, ItemEntry<Item>> STAMP_PLATES = new EnumMap<>(MailTier.class);
+    public static final Map<MailTier, ItemEntry<Item>> STAMP_SHEETS = new EnumMap<>(MailTier.class);
+    public static final Map<MailTier, ItemEntry<Item>> STAMPS = new EnumMap<>(MailTier.class);
+
+    static {
+        for (MailTier tier : MailTier.values()) {
+            String prefix = tier == MailTier.NORMAL ? "" : tier.id() + "_";
+            String english = tier == MailTier.NORMAL ? "" : tier == MailTier.FAST ? "Priority " : "Express ";
+            STAMP_PLATES.put(tier, Zahnmark.REGISTRATE.item("stamp_plate_" + tier.id(), Item::new)
+                    .properties(p -> p.stacksTo(1)).lang(english + "Stamp Printing Plate").register());
+            STAMP_SHEETS.put(tier, Zahnmark.REGISTRATE.item("stamp_sheet_" + tier.id(), Item::new)
+                    .lang(english + "Stamp Sheet").register());
+            STAMPS.put(tier, Zahnmark.REGISTRATE.item(prefix + "postage_stamp", Item::new)
+                    .lang(english + "Postage Stamp").register());
+        }
+    }
     public static final Map<ParcelSize, ItemEntry<ParcelItem>> PARCELS = new EnumMap<>(ParcelSize.class);
 
     static {
@@ -91,6 +109,12 @@ public final class ZmItems {
     public static final ItemEntry<Item> SECURITY_PULP = simple("security_pulp");
     public static final ItemEntry<Item> SECURITY_PAPER = simple("security_paper");
     public static final ItemEntry<Item> PRINTING_INK = simple("printing_ink");
+
+    static {
+        STAMP_INKS.put(MailTier.NORMAL, PRINTING_INK);
+        STAMP_INKS.put(MailTier.FAST, simple("red_printing_ink"));
+        STAMP_INKS.put(MailTier.EXPRESS, simple("gold_printing_ink"));
+    }
     public static final ItemEntry<MintLinkItem> MINT_LINK = Zahnmark.REGISTRATE.item("mint_link", MintLinkItem::new)
             .properties(p -> p.stacksTo(1)).lang("Office Key").register();
     public static final Map<NoteValue, ItemEntry<Item>> NOTE_PLATES = new EnumMap<>(NoteValue.class);

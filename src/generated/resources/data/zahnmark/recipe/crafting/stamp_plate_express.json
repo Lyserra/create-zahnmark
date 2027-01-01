@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "tag": "c:nuggets/silver"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:stamp_plate_express"
+  }
+}

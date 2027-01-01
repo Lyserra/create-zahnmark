@@ -22,5 +22,6 @@ public final class ZmDatagen {
         generator.addProvider(server, new ProcessingRecipes.Washing(output, registries, Zahnmark.ID));
         generator.addProvider(server, new ProcessingRecipes.Deploying(output, registries, Zahnmark.ID));
         generator.addProvider(server, new ProcessingRecipes.Mixing(output, registries, Zahnmark.ID));
+        generator.addProvider(server, new ProcessingRecipes.Cutting(output, registries, Zahnmark.ID));
     }
 }

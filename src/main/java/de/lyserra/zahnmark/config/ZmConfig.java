@@ -10,7 +10,6 @@ public final class ZmConfig {
     public static final ModConfigSpec.IntValue HISTORY_SIZE;
     public static final ModConfigSpec.LongValue MAX_WITHDRAWAL;
     public static final ModConfigSpec.LongValue CHECK_BOUNCE_FEE;
-    public static final ModConfigSpec.LongValue STAMP_PRICE;
     public static final ModConfigSpec.IntValue SAFE_ADMIN_LEVEL;
     public static final ModConfigSpec.IntValue SAFE_LOCKOUT_SECONDS;
 
@@ -30,9 +29,6 @@ public final class ZmConfig {
         MAX_WITHDRAWAL = builder
                 .comment("Largest amount, in Stüber, paid out in one withdrawal.")
                 .defineInRange("maxWithdrawal", 64_000L, 1L, 1_000_000L);
-        STAMP_PRICE = builder
-                .comment("Price, in Stüber, of one postage stamp at a post office.")
-                .defineInRange("stampPrice", 5L, 0L, 1_000_000L);
         CHECK_BOUNCE_FEE = builder
                 .comment("Fee, in Stüber, the issuer of an uncovered check pays to the city whose bank counter it was presented at.")
                 .defineInRange("checkBounceFee", 50L, 0L, 1_000_000L);

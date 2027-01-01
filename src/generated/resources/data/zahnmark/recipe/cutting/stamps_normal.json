@@ -1,0 +1,14 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "zahnmark:stamp_sheet_normal"
+    }
+  ],
+  "results": [
+    {
+      "count": 4,
+      "id": "zahnmark:postage_stamp"
+    }
+  ]
+}

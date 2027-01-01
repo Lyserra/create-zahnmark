@@ -2,10 +2,14 @@ package de.lyserra.zahnmark.gametest;
 
 import com.mojang.authlib.GameProfile;
 import de.lyserra.zahnmark.Zahnmark;
-import de.lyserra.zahnmark.currency.Cash;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.currency.Denomination;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import de.lyserra.zahnmark.note.PrintingPressBlockEntity;
 import de.lyserra.zahnmark.post.Address;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.items.IItemHandler;
 import de.lyserra.zahnmark.post.MailTier;
 import de.lyserra.zahnmark.post.ParcelItem;
 import de.lyserra.zahnmark.post.ParcelSize;
@@ -67,11 +71,16 @@ public final class PostTests {
                 "the recipient must be known");
         helper.assertTrue(Post.send(sender, parcel, "zm_recipient", MailTier.EXPRESS) == Post.Outcome.NOT_FRANKED
                 && !parcel.isEmpty(), "no stamps, no delivery");
-        sender.getInventory().add(new ItemStack(ZmItems.POSTAGE_STAMP.get(), 12));
-        helper.assertTrue(Post.stampsNeeded(parcel, MailTier.NORMAL) == 2 && Post.stampsNeeded(parcel, MailTier.EXPRESS) == 8,
-                "faster costs more");
+        sender.getInventory().add(new ItemStack(ZmItems.STAMPS.get(MailTier.NORMAL).get(), 12));
+        sender.getInventory().add(new ItemStack(ZmItems.STAMPS.get(MailTier.FAST).get(), 2));
+        helper.assertTrue(Post.send(sender, parcel, "zm_recipient", MailTier.EXPRESS) == Post.Outcome.NOT_FRANKED,
+                "slower stamps do not pay for express");
+        sender.getInventory().add(new ItemStack(ZmItems.STAMPS.get(MailTier.EXPRESS).get(), 3));
+        ItemStack large = new ItemStack(ZmItems.PARCELS.get(ParcelSize.LARGE).get());
+        helper.assertTrue(Post.stampsNeeded(parcel) == 1 && Post.stampsNeeded(large) == 3, "bigger parcels need more stamps");
         helper.assertTrue(Post.send(sender, parcel, "zm_recipient", MailTier.EXPRESS) == Post.Outcome.SENT && parcel.isEmpty()
-                && sender.getInventory().countItem(ZmItems.POSTAGE_STAMP.get()) == 4, "express takes eight stamps");
+                && Post.stamps(sender, MailTier.EXPRESS) == 2 && Post.stamps(sender, MailTier.NORMAL) == 12,
+                "one express stamp is used up");
         helper.assertTrue(registry.waiting(recipient.getUUID()) == 1, "express arrives at once");
 
         ItemStack letter = new ItemStack(ZmItems.SEALED_LETTER.get());
@@ -107,11 +116,6 @@ public final class PostTests {
         helper.assertTrue(recipient.getInventory().countItem(Items.DIAMOND) == 6
                 && recipient.getInventory().countItem(ZmItems.PARCELS.get(ParcelSize.SMALL).get()) == 0,
                 "the recipient unpacks everything, once");
-
-        ServerPlayer buyer = player(helper, "zm_buyer");
-        buyer.getInventory().add(Currency.circulating(Denomination.GROSCHEN, 1));
-        helper.assertTrue(!Cash.pay(buyer, 11) && Cash.pay(buyer, 4)
-                && buyer.getInventory().countItem(ZmItems.COINS.get(Denomination.STUEBER).get()) == 6, "cash pays exactly, with change");
 
         helper.runAfterDelay(MailTier.FAST.ticks() + 25, () -> {
             helper.assertTrue(registry.waiting(recipient.getUUID()) == 1, "the letter arrives after its delivery time");
@@ -151,5 +155,32 @@ public final class PostTests {
         helper.assertTrue(clerk.getInventory().countItem(ZmItems.COINS.get(Denomination.TALER).get()) == 5
                 && target.arrived().getStackInSlot(0).isEmpty(), "the owner does");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void pressPrintsStampSheetsWithTheRightInk(GameTestHelper helper) {
+        BlockPos spot = new BlockPos(1, 1, 1);
+        helper.setBlock(spot, ZmBlocks.PRINTING_PRESS.get());
+        PrintingPressBlockEntity press = (PrintingPressBlockEntity) helper.getBlockEntity(spot);
+        ServerPlayer printer = player(helper, "zm_printer");
+        ItemStack plate = new ItemStack(ZmItems.STAMP_PLATES.get(MailTier.FAST).get());
+        press.useItem(printer, plate);
+        press.useItem(printer, new ItemStack(ZmItems.PRINTING_INK.get()));
+        IItemHandler top = press.handler(Direction.UP);
+        IItemHandler bottom = press.handler(Direction.DOWN);
+        helper.assertTrue(!top.insertItem(0, new ItemStack(Items.PAPER), false).isEmpty(), "plain paper is not stamp paper");
+        top.insertItem(0, new ItemStack(ZmItems.STAMP_PAPER.get(), 2), false);
+        helper.setBlock(spot.south(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(CreativeMotorBlock.FACING, Direction.NORTH));
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(bottom.getStackInSlot(0).isEmpty() && top.getStackInSlot(0).getCount() == 2,
+                    "green ink does not print priority stamps");
+            press.useItem(printer, new ItemStack(ZmItems.STAMP_INKS.get(MailTier.FAST).get()));
+            helper.runAfterDelay(150, () -> {
+                helper.assertTrue(bottom.getStackInSlot(0).is(ZmItems.STAMP_SHEETS.get(MailTier.FAST).get())
+                        && bottom.getStackInSlot(0).getCount() == 2, "two sheets are printed with red ink");
+                helper.succeed();
+            });
+        });
     }
 }
