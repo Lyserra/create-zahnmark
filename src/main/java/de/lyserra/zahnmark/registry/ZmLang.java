@@ -130,6 +130,7 @@ public final class ZmLang {
             Map.entry("zahnmark.verifier.hint", "Attach to your own cash register: rejects counterfeit money"),
             Map.entry("zahnmark.register.verifier_installed", "Verifier installed"),
             Map.entry("zahnmark.register.drawer", "The drawer held cash the bank did not credit. Better check it."),
+            Map.entry("zahnmark.mint_office.not_here", "Only the city's officials can seal, and only inside their own colony"),
             Map.entry("zahnmark.stamp.deployer", "Held by a Deployer"),
             Map.entry("zahnmark.coin.value", "Value: %s"),
             Map.entry("zahnmark.coin.motif", "Motif: %s"),

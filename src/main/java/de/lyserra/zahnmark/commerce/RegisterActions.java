@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.mint.MintRegistry;
+import de.lyserra.zahnmark.note.NoteItem;
 import de.lyserra.zahnmark.currency.Authenticity;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -184,6 +186,8 @@ public final class RegisterActions {
             ItemStack stack = inventory.getItem(slot);
             long each = Currency.unitValue(stack);
             int count = (int) Math.min(stack.getCount(), (due - taken + each - 1) / each);
+            Currency.seal(stack).filter(seal -> stack.getItem() instanceof NoteItem)
+                    .ifPresent(seal -> MintRegistry.get(player.server).redeem(seal, each * count));
             stack.shrink(count);
             taken += each * count;
         }

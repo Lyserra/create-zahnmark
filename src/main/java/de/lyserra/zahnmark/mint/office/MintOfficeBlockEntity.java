@@ -5,6 +5,8 @@ import de.lyserra.zahnmark.colony.Colonies;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.currency.Money;
 import de.lyserra.zahnmark.currency.Seal;
+import de.lyserra.zahnmark.note.NoteItem;
+import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.device.Device;
 import de.lyserra.zahnmark.device.WorkstationBlockEntity;
 import de.lyserra.zahnmark.mint.MintRegistry;
@@ -55,8 +57,14 @@ public class MintOfficeBlockEntity extends WorkstationBlockEntity implements Dev
     public void useItem(ServerPlayer player, ItemStack held) {
         if (held.is(ZmItems.SEAL_STAMP.get())) {
             Seal seal = held.get(ZmDataComponents.SEAL);
-            if (!stamp.isEmpty() || seal == null || MintRegistry.get(player.server).byId(seal.mint()).isEmpty()) {
+            Optional<MintRegistry.Mint> city = seal == null ? Optional.empty() : MintRegistry.get(player.server).byId(seal.mint());
+            if (!stamp.isEmpty() || city.isEmpty()) {
                 player.displayClientMessage(Component.translatable("zahnmark.mint_office.invalid_stamp"), true);
+                return;
+            }
+            ServerLevel here = (ServerLevel) level;
+            if (!Colonies.isOfficial(here, city.get(), player) || !Colonies.mintAt(here, worldPosition).equals(city)) {
+                player.displayClientMessage(Component.translatable("zahnmark.mint_office.not_here"), true);
                 return;
             }
             stamp = held.split(1);
@@ -110,6 +118,15 @@ public class MintOfficeBlockEntity extends WorkstationBlockEntity implements Dev
     @Override
     protected Optional<List<ItemStack>> work(ItemStack one, boolean simulate) {
         return mint().flatMap(mint -> MintOfficeLogic.process(level.getServer(), mint, one, simulate));
+    }
+
+    @Override
+    protected boolean canWork(ItemStack stack) {
+        if (stack.getItem() instanceof NoteItem note) {
+            return !note.sealed() || mint().map(MintRegistry.Mint::id).equals(Currency.seal(stack));
+        }
+        Minting minting = stack.get(ZmDataComponents.MINTING);
+        return Currency.denomination(stack).isPresent() && minting != null && minting.seal().isEmpty();
     }
 
     @Override

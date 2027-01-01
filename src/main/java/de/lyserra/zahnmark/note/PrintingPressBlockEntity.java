@@ -79,6 +79,11 @@ public class PrintingPressBlockEntity extends WorkstationBlockEntity {
     }
 
     @Override
+    protected boolean canWork(ItemStack stack) {
+        return stack.is(ZmItems.SECURITY_PAPER.get());
+    }
+
+    @Override
     protected boolean isSupply(ItemStack stack) {
         return stack.is(ZmItems.PRINTING_INK.get());
     }

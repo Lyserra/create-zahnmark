@@ -157,6 +157,7 @@
   "zahnmark.mint_office.invalid_stamp": "Dieser Stempel gehört zu keiner Kolonie",
   "zahnmark.mint_office.no_cover": "Nur echtes Geld zählt als Deckung, und erst mit eingesetztem Siegel",
   "zahnmark.mint_office.no_seal": "Kein Siegel eingesetzt",
+  "zahnmark.mint_office.not_here": "Nur die Stadtführung kann siegeln, und nur im Gebiet der eigenen Kolonie",
   "zahnmark.mint_office.tax": "Steuersatz",
   "zahnmark.mint_office.withdraw": "Entnehmen",
   "zahnmark.money_counter.result": "Gezählt: %s",

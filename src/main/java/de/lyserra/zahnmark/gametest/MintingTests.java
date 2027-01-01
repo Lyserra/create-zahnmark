@@ -202,14 +202,19 @@ public final class MintingTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @GameTest(template = EMPTY, timeoutTicks = 200, batch = "office")
     public static void mintOfficeSealsCoinsAndKeepsStrangersOut(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         MintRegistry registry = MintRegistry.get(server);
         ServerPlayer owner = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "stadtherr"));
         ServerPlayer stranger = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "fremder"));
-        MintRegistry.Mint mint = registry.found(owner.getUUID(), "Amtsstadt").orElseThrow();
         BlockPos spot = new BlockPos(0, 1, 0);
+        owner.getInventory().clearContent();
+        IColony colony = IMinecoloniesAPI.getInstance().getColonyManager()
+                .createColony(helper.getLevel(), helper.absolutePos(spot), owner, "Amtsstadt", "");
+        ColonyMints.grant(owner, colony);
+        MintRegistry.Mint mint = registry.byOwner(owner.getUUID()).orElseThrow();
+        MintRegistry.Mint elsewhere = registry.found(stranger.getUUID(), "Anderswo").orElseThrow();
         helper.setBlock(spot, ZmBlocks.MINT_OFFICE.get());
         MintOfficeBlockEntity office = (MintOfficeBlockEntity) helper.getBlockEntity(spot);
         BlockPos at = helper.absolutePos(spot);
@@ -218,7 +223,12 @@ public final class MintingTests {
         ItemStack forgedStamp = SealStampItem.create(new MintRegistry.Mint(UUID.randomUUID(), "Nirgendwo", UUID.randomUUID()));
         office.useItem(stranger, forgedStamp);
         helper.assertTrue(!office.hasSeal() && forgedStamp.getCount() == 1, "a stamp of no colony is refused");
+        ItemStack foreign = SealStampItem.create(elsewhere);
+        office.useItem(stranger, foreign);
+        helper.assertTrue(!office.hasSeal(), "a city cannot seal an office outside its own colony");
         ItemStack stamp = SealStampItem.create(mint);
+        office.useItem(stranger, stamp);
+        helper.assertTrue(!office.hasSeal(), "only the city's officials install its seal");
         office.useItem(owner, stamp);
         helper.assertTrue(office.hasSeal() && stamp.isEmpty(), "the seal goes into the office");
         helper.assertTrue(!MintOfficeBlock.mayBreak(helper.getLevel(), at, stranger), "strangers cannot take it apart");
@@ -230,6 +240,9 @@ public final class MintingTests {
         IItemHandler top = office.handler(Direction.UP);
         IItemHandler bottom = office.handler(Direction.DOWN);
         IItemHandler side = office.handler(Direction.NORTH);
+        helper.assertTrue(top.insertItem(0, new ItemStack(Items.DIRT), false).getCount() == 1
+                && top.insertItem(0, NoteItem.sealed(NoteValue.TEN, elsewhere.id(), null, 1), false).getCount() == 1,
+                "nothing that cannot be worked on gets in");
         helper.assertTrue(top.insertItem(0, embossed, false).isEmpty(), "work goes in at the top");
         helper.assertTrue(top.extractItem(0, 64, true).isEmpty() && bottom.insertItem(0, embossed.copy(), true).getCount() == 3,
                 "nothing comes out of the top or goes into the bottom");
@@ -270,6 +283,7 @@ public final class MintingTests {
             helper.assertTrue(registry.treasury(mint.id()).cover() == 1000, "never more than there is");
             helper.setBlock(spot, Blocks.AIR);
             helper.assertTrue(registry.treasury(mint.id()).cover() == 1000, "cover survives the office");
+            IMinecoloniesAPI.getInstance().getColonyManager().deleteColonyByDimension(colony.getID(), false, colony.getDimension());
             helper.succeed();
         });
     }

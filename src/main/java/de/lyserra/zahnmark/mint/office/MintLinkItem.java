@@ -51,7 +51,14 @@ public class MintLinkItem extends Item {
             player.displayClientMessage(Component.translatable("zahnmark.mint_link.refused"), true);
             return InteractionResult.FAIL;
         }
-        ((BankCounterBlockEntity) target).link(mint.get().id());
+        BankCounterBlockEntity counter = (BankCounterBlockEntity) target;
+        boolean free = counter.mint().flatMap(registry::byId)
+                .map(current -> Colonies.isOfficial((ServerLevel) context.getLevel(), current, player)).orElse(true);
+        if (!free) {
+            player.displayClientMessage(Component.translatable("zahnmark.mint_link.refused"), true);
+            return InteractionResult.FAIL;
+        }
+        counter.link(mint.get().id());
         player.displayClientMessage(Component.translatable("zahnmark.mint_link.linked", mint.get().city()), true);
         return InteractionResult.SUCCESS;
     }

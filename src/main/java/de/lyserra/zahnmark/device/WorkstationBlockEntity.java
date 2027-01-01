@@ -58,12 +58,16 @@ public abstract class WorkstationBlockEntity extends KineticBlockEntity {
 
     protected abstract boolean isSupply(ItemStack stack);
 
+    /** Whether the item can be worked on at all. Anything else is kept out so it cannot block the input. */
+    protected abstract boolean canWork(ItemStack stack);
+
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);
         behaviours.add(new DirectBeltInputBehaviour(this)
                 .onlyInsertWhen(side -> side == Direction.DOWN)
-                .setInsertionHandler((transported, side, simulate) -> input.insertItem(0, transported.stack, simulate)));
+                .setInsertionHandler((transported, side, simulate) -> canWork(transported.stack)
+                        ? input.insertItem(0, transported.stack, simulate) : transported.stack));
     }
 
     public IItemHandler handler(Direction side) {
@@ -190,7 +194,7 @@ public abstract class WorkstationBlockEntity extends KineticBlockEntity {
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (face == Direction.UP) {
-                return isSupply(stack) ? stack : input.insertItem(0, stack, simulate);
+                return canWork(stack) ? input.insertItem(0, stack, simulate) : stack;
             }
             return face == Direction.DOWN || level == null || level.isClientSide ? stack : supply(stack, simulate);
         }
@@ -207,7 +211,7 @@ public abstract class WorkstationBlockEntity extends KineticBlockEntity {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return face == Direction.UP ? !isSupply(stack) : face != Direction.DOWN && isSupply(stack);
+            return face == Direction.UP ? canWork(stack) : face != Direction.DOWN && isSupply(stack);
         }
     }
 }
