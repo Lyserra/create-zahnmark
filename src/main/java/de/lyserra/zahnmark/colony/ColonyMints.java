@@ -71,7 +71,7 @@ public final class ColonyMints {
             ColonyPlayer member = colony.getPermissions().getPlayers().get(player);
             boolean same = colony.getID() == founded.getID() && colony.getDimension().equals(founded.getDimension());
             if (!same && member != null
-                    && member.getRank().getId() <= IPermissions.FRIEND_RANK_ID && member.getRank().getId() >= 0) {
+                    && member.getRank().getId() <= IPermissions.OFFICER_RANK_ID && member.getRank().getId() >= 0) {
                 return Optional.of(colony);
             }
         }
