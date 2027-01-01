@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "zahnmark:loupe"
+    },
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "item": "create:electron_tube"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:verifier_upgrade"
+  }
+}

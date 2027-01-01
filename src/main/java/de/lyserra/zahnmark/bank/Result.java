@@ -25,7 +25,8 @@ public enum Result {
     ALREADY_PAID,
     PRICE_CHANGED,
     NOT_LINKED,
-    NO_NOTES;
+    NO_NOTES,
+    REGISTER_FULL;
 
     public boolean ok() {
         return this == OK;

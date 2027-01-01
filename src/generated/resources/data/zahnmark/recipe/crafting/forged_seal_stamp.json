@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "tag": "c:ingots/brass"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "N": {
+      "tag": "c:ingots/netherite"
+    }
+  },
+  "pattern": [
+    "DND",
+    "BAB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:forged_seal_stamp"
+  }
+}

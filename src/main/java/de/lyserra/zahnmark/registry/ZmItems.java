@@ -10,6 +10,7 @@ import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.colony.ColonyCertificateItem;
+import de.lyserra.zahnmark.item.HintItem;
 import de.lyserra.zahnmark.mint.LoupeItem;
 import de.lyserra.zahnmark.mint.office.MintLinkItem;
 import de.lyserra.zahnmark.note.NoteItem;
@@ -56,6 +57,10 @@ public final class ZmItems {
             .register();
     public static final ItemEntry<LoupeItem> LOUPE = tool("loupe", LoupeItem::new);
 
+    public static final ItemEntry<HintItem> FORGED_SEAL_STAMP = tool("forged_seal_stamp",
+            p -> new HintItem(p, "zahnmark.forged_stamp.hint"));
+    public static final ItemEntry<HintItem> VERIFIER_UPGRADE = Zahnmark.REGISTRATE
+            .item("verifier_upgrade", p -> new HintItem(p, "zahnmark.verifier.hint")).register();
     public static final ItemEntry<Item> SECURITY_PULP = simple("security_pulp");
     public static final ItemEntry<Item> SECURITY_PAPER = simple("security_paper");
     public static final ItemEntry<Item> PRINTING_INK = simple("printing_ink");

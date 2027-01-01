@@ -9,7 +9,11 @@ import de.lyserra.zahnmark.commerce.InvoiceActions;
 import de.lyserra.zahnmark.commerce.InvoiceData;
 import de.lyserra.zahnmark.commerce.Position;
 import de.lyserra.zahnmark.commerce.RegisterActions;
+import de.lyserra.zahnmark.currency.Authenticity;
 import de.lyserra.zahnmark.currency.Currency;
+import de.lyserra.zahnmark.mint.MintingLogic;
+import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.bank.Result;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
@@ -56,6 +60,49 @@ public final class CommerceTests {
 
     private static int count(ServerPlayer player, Denomination denomination) {
         return player.getInventory().countItem(ZmItems.COINS.get(denomination).get());
+    }
+
+    @GameTest(template = EMPTY)
+    public static void forgeriesFoolOnlyRegistersWithoutVerifier(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        Ledger ledger = Bank.get(server);
+        ServerPlayer seller = player(helper, "zm-gullible");
+        ServerPlayer forger = player(helper, "zm-forger");
+        String shop = ledger.open(seller.getUUID(), "zm-gullible", "Laden", 3, new Random()).account().iban();
+        helper.setBlock(SPOT, ZmBlocks.CASH_REGISTER.get());
+        CashRegisterBlockEntity register = (CashRegisterBlockEntity) helper.getBlockEntity(SPOT);
+        register.setOwner(seller.getUUID());
+        register.setIban(shop);
+
+        ItemStack embossed = MintingLogic.result(new ItemStack(ZmItems.MOTIF_STAMP.get()),
+                new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get())).orElseThrow();
+        ItemStack stamp = new ItemStack(ZmItems.FORGED_SEAL_STAMP.get());
+        ItemStack forged = MintingLogic.result(stamp, embossed).orElseThrow();
+        helper.assertTrue(Currency.authenticity(server, forged) == Authenticity.COUNTERFEIT
+                && Currency.legalValue(server, forged) == 0, "a forged seal makes no money");
+        ItemStack forgedNote = MintingLogic.result(stamp, new ItemStack(ZmItems.RAW_NOTES.get(NoteValue.TEN).get())).orElseThrow();
+        helper.assertTrue(forgedNote.is(ZmItems.NOTES.get(NoteValue.TEN).get())
+                && Currency.authenticity(server, forgedNote) == Authenticity.COUNTERFEIT, "forged notes need no cover");
+
+        forged.setCount(2);
+        forger.getInventory().add(forged);
+        forger.getInventory().add(Currency.circulating(Denomination.GROSCHEN, 5));
+        register.addPosition(new Position("Schwert", 130));
+        helper.assertTrue(RegisterActions.payCash(ledger, register, forger, ledger.find(shop).orElseThrow(), 130, "f", 0).ok(),
+                "without a verifier the sale goes through");
+        helper.assertTrue(ledger.find(shop).orElseThrow().balance() == 30, "only real money reaches the account");
+        helper.assertTrue(register.drawer().getStackInSlot(0).getCount() == 1
+                && count(forger, Denomination.TALER) == 1 && count(forger, Denomination.GROSCHEN) == 2,
+                "one forged coin lies in the drawer, no change was made from it");
+        RegisterActions.emptyDrawer(forger, register);
+        helper.assertTrue(register.drawer().getStackInSlot(0).getCount() == 1, "only the owner empties the drawer");
+        RegisterActions.emptyDrawer(seller, register);
+        helper.assertTrue(count(seller, Denomination.TALER) == 1, "the owner finds the forgery");
+
+        register.installVerifier();
+        helper.assertTrue(RegisterActions.payCash(ledger, register, forger, ledger.find(shop).orElseThrow(), 100, "f", 0)
+                == Result.INSUFFICIENT_FUNDS && count(forger, Denomination.TALER) == 1, "a verifier rejects it");
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY)

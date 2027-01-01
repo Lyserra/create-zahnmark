@@ -114,6 +114,16 @@ final class MaterialRecipes extends RecipeProvider {
                 .requires(brassSheet).requires(Items.CHAIN)
                 .unlockedBy("has_item", has(ZmItems.COLONY_CERTIFICATE))
                 .save(out, Zahnmark.id("crafting/mint_link"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmItems.FORGED_SEAL_STAMP)
+                .pattern("DND").pattern("BAB").pattern("BBB")
+                .define('D', Tags.Items.GEMS_DIAMOND).define('N', Tags.Items.INGOTS_NETHERITE)
+                .define('B', ZmTags.commonItem("ingots/brass")).define('A', AllItems.ANDESITE_ALLOY)
+                .unlockedBy("has_item", has(Tags.Items.INGOTS_NETHERITE))
+                .save(out, Zahnmark.id("crafting/forged_seal_stamp"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.VERIFIER_UPGRADE)
+                .requires(ZmItems.LOUPE).requires(brassSheet).requires(AllItems.ELECTRON_TUBE)
+                .unlockedBy("has_item", has(ZmItems.LOUPE))
+                .save(out, Zahnmark.id("crafting/verifier_upgrade"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

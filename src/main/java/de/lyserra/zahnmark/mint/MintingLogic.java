@@ -16,6 +16,9 @@ import net.minecraft.world.item.ItemStack;
  * deploying recipe; embossing depends on what the stamp itself carries.
  */
 public final class MintingLogic {
+    /** The seal every forgery carries. No city ever has this id, so forged money is never legal tender. */
+    public static final UUID FORGED_SEAL = new UUID(0L, 0L);
+
     private MintingLogic() {
     }
 
@@ -25,6 +28,12 @@ public final class MintingLogic {
         }
         if (stamp.is(ZmItems.MOTIF_STAMP.get())) {
             return emboss(MotifStampItem.motif(stamp), input);
+        }
+        if (stamp.is(ZmItems.FORGED_SEAL_STAMP.get())) {
+            if (input.getItem() instanceof NoteItem note && !note.sealed()) {
+                return Optional.of(NoteItem.sealed(note.value(), FORGED_SEAL, input.get(ZmDataComponents.MOTIF), 1));
+            }
+            return seal(FORGED_SEAL, input);
         }
         return Optional.empty();
     }

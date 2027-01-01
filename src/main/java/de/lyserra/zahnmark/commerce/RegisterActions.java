@@ -1,5 +1,12 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.currency.Authenticity;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import de.lyserra.zahnmark.bank.Account;
 import de.lyserra.zahnmark.bank.Bank;
 import de.lyserra.zahnmark.bank.BankActions;
@@ -94,7 +101,7 @@ public final class RegisterActions {
                     : ledger.payByCard(card.iban(), card.id(), request.text(), shop.iban(), name, total, "",
                     Transaction.Type.CARD, now);
         } else {
-            result = payCash(ledger, player, shop, total, name, now);
+            result = payCash(ledger, register, player, shop, total, name, now);
         }
         if (result.ok()) {
             ItemStack receipt = new ItemStack(ZmItems.RECEIPT.get());
@@ -115,41 +122,91 @@ public final class RegisterActions {
         return null;
     }
 
-    /** Takes the customer's smallest coins first until the price is covered and hands back the change. */
-    private static Result payCash(Ledger ledger, ServerPlayer player, Account shop, long total, String name, long now) {
+    /**
+     * Takes the customer's smallest money first until the price is covered and hands back the change.
+     * A register without a verifier cannot tell forgeries apart: it takes them at face value, but they
+     * end up in the drawer instead of on the account, and change is only ever given out of real money.
+     */
+    public static Result payCash(Ledger ledger, CashRegisterBlockEntity register, ServerPlayer player, Account shop,
+                          long total, String name, long now) {
         Inventory inventory = player.getInventory();
-        List<Integer> coinSlots = new ArrayList<>();
+        List<Integer> genuine = new ArrayList<>();
+        List<Integer> forged = new ArrayList<>();
         long available = 0;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            long worth = Currency.legalValue(player.server, inventory.getItem(slot));
-            if (worth > 0) {
-                coinSlots.add(slot);
-                available = Math.addExact(available, worth);
+            ItemStack stack = inventory.getItem(slot);
+            if (!Currency.isMoney(stack)) {
+                continue;
+            }
+            Authenticity authenticity = Currency.authenticity(player.server, stack);
+            if (authenticity.legalTender()) {
+                genuine.add(slot);
+                available = Math.addExact(available, Currency.faceValue(stack));
+            } else if (authenticity == Authenticity.COUNTERFEIT && !register.hasVerifier()) {
+                forged.add(slot);
             }
         }
-        if (available < total) {
+        Comparator<Integer> byValue = Comparator.comparingLong(slot -> Currency.unitValue(inventory.getItem(slot)));
+        forged.sort(byValue.reversed());
+        long forgedValue = 0;
+        Map<Integer, Integer> forgedTaken = new LinkedHashMap<>();
+        ItemStackHandler drawer = new ItemStackHandler(CashRegisterBlockEntity.DRAWER_SLOTS);
+        for (int slot = 0; slot < drawer.getSlots(); slot++) {
+            drawer.setStackInSlot(slot, register.drawer().getStackInSlot(slot).copy());
+        }
+        for (int slot : forged) {
+            ItemStack stack = inventory.getItem(slot);
+            long each = Currency.unitValue(stack);
+            int count = (int) Math.min(stack.getCount(), (total - forgedValue) / each);
+            if (count > 0 && ItemHandlerHelper.insertItemStacked(drawer, stack.copyWithCount(count), false).isEmpty()) {
+                forgedTaken.put(slot, count);
+                forgedValue += each * count;
+            }
+        }
+        long due = total - forgedValue;
+        if (available < due) {
             return Result.INSUFFICIENT_FUNDS;
         }
-        Result check = ledger.checkCredit(shop.iban(), total);
-        if (!check.ok()) {
-            return check;
+        if (due > 0) {
+            Result check = ledger.checkCredit(shop.iban(), due);
+            if (!check.ok()) {
+                return check;
+            }
         }
-        coinSlots.sort(Comparator.comparingLong(slot ->
-                Currency.denomination(inventory.getItem(slot)).orElseThrow().value()));
+        forgedTaken.forEach((slot, count) ->
+                ItemHandlerHelper.insertItemStacked(register.drawer(), inventory.getItem(slot).split(count), false));
+        genuine.sort(byValue);
         long taken = 0;
-        for (int slot : coinSlots) {
-            if (taken >= total) {
+        for (int slot : genuine) {
+            if (taken >= due) {
                 break;
             }
             ItemStack stack = inventory.getItem(slot);
-            long each = Currency.denomination(stack).orElseThrow().value();
-            int count = (int) Math.min(stack.getCount(), (total - taken + each - 1) / each);
+            long each = Currency.unitValue(stack);
+            int count = (int) Math.min(stack.getCount(), (due - taken + each - 1) / each);
             stack.shrink(count);
             taken += each * count;
         }
-        Result result = ledger.credit(shop.iban(), name, total, "", Transaction.Type.SALE, now);
-        BankActions.payOut(player, result.ok() ? taken - total : taken);
+        Result result = due == 0 ? Result.OK : ledger.credit(shop.iban(), name, due, "", Transaction.Type.SALE, now);
+        BankActions.payOut(player, result.ok() ? taken - due : taken);
         return result;
+    }
+
+    public static void emptyDrawer(ServerPlayer player, CashRegisterBlockEntity register) {
+        if (!register.isOwner(player.getUUID())) {
+            return;
+        }
+        boolean found = false;
+        for (int slot = 0; slot < register.drawer().getSlots(); slot++) {
+            ItemStack stack = register.drawer().extractItem(slot, 64, false);
+            if (!stack.isEmpty()) {
+                found = true;
+                player.getInventory().placeItemBackInInventory(stack);
+            }
+        }
+        if (found) {
+            player.displayClientMessage(Component.translatable("zahnmark.register.drawer").withStyle(ChatFormatting.RED), false);
+        }
     }
 
     public static void sync(ServerPlayer player, CashRegisterBlockEntity register, String messageKey, boolean open) {

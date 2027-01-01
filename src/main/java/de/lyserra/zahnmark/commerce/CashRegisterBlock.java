@@ -1,5 +1,9 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.registry.ZmItems;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import de.lyserra.zahnmark.block.FacingBlock;
 
 import com.simibubi.create.foundation.block.IBE;
@@ -31,9 +35,36 @@ public class CashRegisterBlock extends FacingBlock implements IBE<CashRegisterBl
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
-            withBlockEntityDo(level, pos, register -> RegisterActions.sync(serverPlayer, register, "", true));
+            withBlockEntityDo(level, pos, register -> {
+                RegisterActions.emptyDrawer(serverPlayer, register);
+                RegisterActions.sync(serverPlayer, register, "", true);
+            });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(ZmItems.VERIFIER_UPGRADE.get())
+                || !(level.getBlockEntity(pos) instanceof CashRegisterBlockEntity register)
+                || register.hasVerifier() || !register.isOwner(player.getUUID())) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide) {
+            register.installVerifier();
+            stack.consume(1, player);
+            player.displayClientMessage(Component.translatable("zahnmark.register.verifier_installed"), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            withBlockEntityDo(level, pos, CashRegisterBlockEntity::dropContents);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
