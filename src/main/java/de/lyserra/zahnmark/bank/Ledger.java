@@ -23,8 +23,11 @@ public final class Ledger {
     public static final int MAX_CARDS = 8;
     public static final int PIN_LENGTH = 4;
     public static final int PIN_ATTEMPTS = 3;
+    public static final long MAX_WAGE = 1_000_000L;
+    private static final long MAX_OWED = 1_000_000_000L;
 
     final Map<String, Account> accounts = new LinkedHashMap<>();
+    long lastPayDay = -1;
     private final IntSupplier historySize;
     private final Runnable onChange;
 
@@ -117,7 +120,7 @@ public final class Ledger {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(actor)) {
+        if (!account.canCollect(actor)) {
             return Result.NO_ACCESS;
         }
         return amount <= 0 || Long.MAX_VALUE - account.balance < amount ? Result.INVALID_AMOUNT : Result.OK;
@@ -140,7 +143,7 @@ public final class Ledger {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(actor)) {
+        if (!account.canWithdraw(actor)) {
             return Result.NO_ACCESS;
         }
         if (amount <= 0) {
@@ -161,7 +164,7 @@ public final class Ledger {
         if (source == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!source.canUse(actor)) {
+        if (!source.canWithdraw(actor)) {
             return Result.NO_ACCESS;
         }
         return move(source, to, actorName, amount, note, type, now);
@@ -257,7 +260,7 @@ public final class Ledger {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.isOwner(actor)) {
+        if (!account.canManage(actor) || account.kind == Account.Kind.CITY) {
             return Result.NOT_OWNER;
         }
         if (account.canUse(member)) {
@@ -267,6 +270,9 @@ public final class Ledger {
             return Result.LIMIT_REACHED;
         }
         account.members.put(member, memberName);
+        if (account.kind == Account.Kind.COMPANY) {
+            account.rights.put(member, Account.COLLECT);
+        }
         onChange.run();
         return Result.OK;
     }
@@ -276,14 +282,92 @@ public final class Ledger {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.isOwner(actor) && !(actor.equals(member) && account.members.containsKey(member))) {
+        boolean leaving = actor.equals(member) && account.members.containsKey(member);
+        boolean dismissing = account.canManage(actor) && (account.isOwner(actor) || !account.canManage(member));
+        if (account.kind == Account.Kind.CITY || (!leaving && !dismissing)) {
             return Result.NOT_OWNER;
         }
         if (account.members.remove(member) == null) {
             return Result.NOT_A_MEMBER;
         }
+        account.rights.remove(member);
+        account.wages.remove(member);
+        account.owed.remove(member);
         onChange.run();
         return Result.OK;
+    }
+
+    /** Sets what an employee may do. Only the boss can make someone a manager or change a manager's rights. */
+    public Result setRights(String iban, UUID actor, UUID member, int rights) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (account.kind != Account.Kind.COMPANY || !account.canManage(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (!account.members.containsKey(member)) {
+            return Result.NOT_A_MEMBER;
+        }
+        int cleaned = rights & Account.ALL_RIGHTS;
+        boolean touchesManagement = ((cleaned | account.rights(member)) & Account.MANAGE) != 0;
+        if (touchesManagement && !account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        account.rights.put(member, cleaned);
+        onChange.run();
+        return Result.OK;
+    }
+
+    /** Sets what an employee earns per day. Only the boss decides that. */
+    public Result setWage(String iban, UUID actor, UUID member, long wage) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (account.kind != Account.Kind.COMPANY || !account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (!account.members.containsKey(member)) {
+            return Result.NOT_A_MEMBER;
+        }
+        if (wage < 0 || wage > MAX_WAGE) {
+            return Result.INVALID_AMOUNT;
+        }
+        account.wages.put(member, wage);
+        onChange.run();
+        return Result.OK;
+    }
+
+    /**
+     * Pays wages. On each new day every employee is owed another day's wage; whatever is owed is paid into
+     * their first private account as far as the company's money reaches, and the rest stays owed.
+     */
+    public void runPayroll(long day, long now) {
+        boolean newDay = lastPayDay >= 0 && day > lastPayDay;
+        if (day != lastPayDay) {
+            lastPayDay = day;
+            onChange.run();
+        }
+        for (Account company : List.copyOf(accounts.values())) {
+            if (company.kind != Account.Kind.COMPANY) {
+                continue;
+            }
+            for (UUID employee : List.copyOf(company.members.keySet())) {
+                long wage = company.wage(employee);
+                if (newDay && wage > 0) {
+                    company.owed.put(employee, Math.min(MAX_OWED, company.owed(employee) + wage));
+                    onChange.run();
+                }
+                long pay = Math.min(company.owed(employee), company.balance);
+                Account target = pay <= 0 ? null : accounts.values().stream()
+                        .filter(account -> account.kind == Account.Kind.PRIVATE && account.isOwner(employee))
+                        .findFirst().orElse(null);
+                if (target != null && move(company, target.iban, company.name, pay, "", Transaction.Type.WAGE, now).ok()) {
+                    company.owed.put(employee, company.owed(employee) - pay);
+                }
+            }
+        }
     }
 
     public Result checkIssueCard(String iban, UUID actor, String pin) {

@@ -56,7 +56,7 @@ public final class InvoiceActions {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(player.getUUID())) {
+        if (!account.canCollect(player.getUUID())) {
             return Result.NO_ACCESS;
         }
         long now = System.currentTimeMillis();

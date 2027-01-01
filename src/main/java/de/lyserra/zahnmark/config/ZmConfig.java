@@ -6,6 +6,7 @@ public final class ZmConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.IntValue MAX_ACCOUNTS;
+    public static final ModConfigSpec.IntValue MAX_COMPANIES;
     public static final ModConfigSpec.IntValue HISTORY_SIZE;
     public static final ModConfigSpec.LongValue MAX_WITHDRAWAL;
     public static final ModConfigSpec.LongValue CHECK_BOUNCE_FEE;
@@ -19,6 +20,9 @@ public final class ZmConfig {
         MAX_ACCOUNTS = builder
                 .comment("Accounts a single player may own.")
                 .defineInRange("maxAccountsPerPlayer", 3, 1, 64);
+        MAX_COMPANIES = builder
+                .comment("Company accounts a single player may own, on top of the private ones.")
+                .defineInRange("maxCompaniesPerPlayer", 2, 0, 64);
         HISTORY_SIZE = builder
                 .comment("Transactions kept per account.")
                 .defineInRange("historySize", 100, 10, 1000);

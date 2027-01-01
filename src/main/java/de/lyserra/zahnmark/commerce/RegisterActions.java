@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.colony.Colonies;
+import net.minecraft.server.level.ServerLevel;
 import de.lyserra.zahnmark.mint.MintRegistry;
 import de.lyserra.zahnmark.note.NoteItem;
 import de.lyserra.zahnmark.currency.Authenticity;
@@ -53,7 +55,7 @@ public final class RegisterActions {
                 if (account == null) {
                     yield Result.NO_ACCOUNT;
                 }
-                if (!account.canUse(player.getUUID())) {
+                if (!account.canCollect(player.getUUID())) {
                     yield Result.NO_ACCESS;
                 }
                 register.setIban(account.iban());
@@ -96,6 +98,7 @@ public final class RegisterActions {
         String name = player.getGameProfile().getName();
         long now = System.currentTimeMillis();
         boolean byCard = request.action() == RegisterActionPayload.Action.PAY_CARD;
+        long before = shop.balance();
         Result result;
         if (byCard) {
             CardData card = heldCard(player);
@@ -106,12 +109,27 @@ public final class RegisterActions {
             result = payCash(ledger, register, player, shop, total, name, now);
         }
         if (result.ok()) {
+            tax(ledger, register, shop, shop.balance() - before, now);
             ItemStack receipt = new ItemStack(ZmItems.RECEIPT.get());
             receipt.set(ZmDataComponents.RECEIPT, new ReceiptData(shop.name(), shop.iban(), positions, now, byCard));
             player.getInventory().placeItemBackInInventory(receipt);
             register.clearPositions();
         }
         return result;
+    }
+
+    /** Passes the city's share of what a sale brought in on to the city the register stands in. */
+    private static void tax(Ledger ledger, CashRegisterBlockEntity register, Account shop, long income, long now) {
+        if (income <= 0 || !(register.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        Colonies.mintAt(level, register.getBlockPos()).ifPresent(mint -> {
+            MintRegistry.Treasury treasury = MintRegistry.get(level.getServer()).treasury(mint.id());
+            long share = income * treasury.taxPermille() / 1000;
+            if (share > 0 && !treasury.iban().equals(shop.iban())) {
+                ledger.collect(shop.iban(), treasury.iban(), mint.city(), share, "", Transaction.Type.TAX, now);
+            }
+        });
     }
 
     private static CardData heldCard(ServerPlayer player) {

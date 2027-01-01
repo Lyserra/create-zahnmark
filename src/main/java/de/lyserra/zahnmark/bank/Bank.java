@@ -37,6 +37,7 @@ public final class Bank extends SavedData {
 
     static Bank load(CompoundTag tag, HolderLookup.Provider registries) {
         Bank bank = new Bank();
+        bank.ledger.lastPayDay = tag.contains("lastPayDay") ? tag.getLong("lastPayDay") : -1;
         for (Tag raw : tag.getList("accounts", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) raw;
             String iban = entry.getString("iban");
@@ -52,7 +53,13 @@ public final class Bank extends SavedData {
             for (Tag rawMember : entry.getList("members", Tag.TAG_COMPOUND)) {
                 CompoundTag member = (CompoundTag) rawMember;
                 if (member.hasUUID("id")) {
-                    account.members.put(member.getUUID("id"), Ledger.clip(member.getString("name"), MAX_PLAYER_NAME));
+                    UUID id = member.getUUID("id");
+                    account.members.put(id, Ledger.clip(member.getString("name"), MAX_PLAYER_NAME));
+                    if (account.kind == Account.Kind.COMPANY) {
+                        account.rights.put(id, member.getInt("rights") & Account.ALL_RIGHTS);
+                        account.wages.put(id, Math.clamp(member.getLong("wage"), 0, Ledger.MAX_WAGE));
+                        account.owed.put(id, Math.max(0, member.getLong("owed")));
+                    }
                 }
             }
             for (Tag rawCard : entry.getList("cards", Tag.TAG_COMPOUND)) {
@@ -94,6 +101,9 @@ public final class Bank extends SavedData {
                 CompoundTag member = new CompoundTag();
                 member.putUUID("id", id);
                 member.putString("name", name);
+                member.putInt("rights", account.rights(id));
+                member.putLong("wage", account.wage(id));
+                member.putLong("owed", account.owed(id));
                 members.add(member);
             });
             entry.put("members", members);
@@ -123,6 +133,7 @@ public final class Bank extends SavedData {
             accounts.add(entry);
         }
         tag.put("accounts", accounts);
+        tag.putLong("lastPayDay", ledger.lastPayDay);
         return tag;
     }
 }

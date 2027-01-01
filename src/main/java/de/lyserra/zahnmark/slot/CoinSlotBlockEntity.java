@@ -58,7 +58,7 @@ public class CoinSlotBlockEntity extends BlockEntity implements Device {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(player.getUUID())) {
+        if (!account.canCollect(player.getUUID())) {
             return Result.NO_ACCESS;
         }
         if (price <= 0 || price > Money.MAX_PAYOUT) {

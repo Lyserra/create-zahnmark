@@ -57,6 +57,8 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
     private EditBox pin;
     private Button lockButton;
     private Button closeButton;
+    private Button staffButton;
+    private final List<AbstractWidget> memberWidgets = new ArrayList<>();
 
     public BankScreen(BankMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -87,14 +89,26 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         add(Tab.TRANSFER, button(text("transfer"), 8, ROW_3, 78, 16,
                 () -> sendAmount(Action.TRANSFER, targetIban.getValue(), transferAmount, note.getValue())));
 
-        accountName = add(Tab.ACCOUNT, box(8, ROW_1, 98, Ledger.MAX_NAME_LENGTH, "name_hint"));
-        add(Tab.ACCOUNT, button(text("open"), 110, ROW_1, 58, 16, () -> {
+        accountName = add(Tab.ACCOUNT, box(8, ROW_1, 78, Ledger.MAX_NAME_LENGTH, "name_hint"));
+        add(Tab.ACCOUNT, button(text("open_company"), 130, ROW_1, 38, 16, () -> {
+            send(Action.OPEN_COMPANY, accountName.getValue(), 0, "");
+            accountName.setValue("");
+        }));
+        staffButton = addRenderableWidget(button(text("staff"), 8, ROW_2, 160, 16, () -> {
+            AccountView account = account();
+            if (account != null && minecraft != null) {
+                minecraft.setScreen(new StaffScreen(account.iban()));
+            }
+        }));
+        add(Tab.ACCOUNT, button(text("open"), 90, ROW_1, 38, 16, () -> {
             PacketDistributor.sendToServer(new BankActionPayload(Action.OPEN, "", accountName.getValue(), 0, ""));
             accountName.setValue("");
         }));
         memberName = add(Tab.ACCOUNT, box(8, ROW_2, 98, 16, "member_hint"));
-        add(Tab.ACCOUNT, button("+", 110, ROW_2, 28, 16, () -> send(Action.ADD_MEMBER, memberName.getValue(), 0, "")));
-        add(Tab.ACCOUNT, button("-", 140, ROW_2, 28, 16, () -> send(Action.REMOVE_MEMBER, memberName.getValue(), 0, "")));
+        memberWidgets.clear();
+        memberWidgets.add(memberName);
+        memberWidgets.add(add(Tab.ACCOUNT, button("+", 110, ROW_2, 28, 16, () -> send(Action.ADD_MEMBER, memberName.getValue(), 0, ""))));
+        memberWidgets.add(add(Tab.ACCOUNT, button("-", 140, ROW_2, 28, 16, () -> send(Action.REMOVE_MEMBER, memberName.getValue(), 0, ""))));
         closeButton = add(Tab.ACCOUNT, button(text("close"), 110, ROW_3, 58, 16, () -> {
             AccountView account = account();
             send(account != null && !account.owner() ? Action.LEAVE : Action.CLOSE, "", 0, "");
@@ -233,12 +247,15 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
         AccountView account = account();
         if (account == null) {
+            staffButton.visible = false;
             centered(graphics, text("no_account"), 6, TEXT);
             centered(graphics, text("no_account_hint"), 18, 0x707070);
         } else {
             centered(graphics, Component.literal(account.name()), 6, TEXT);
             centered(graphics, Component.literal(Iban.format(account.iban()) + "  " + Money.format(account.balance())), 18, 0x206020);
             closeButton.setMessage(text(account.owner() ? "close" : "leave"));
+            staffButton.visible = tab == Tab.ACCOUNT && account.company() && account.manage();
+            memberWidgets.forEach(widget -> widget.visible = tab == Tab.ACCOUNT && !account.company());
             switch (tab) {
                 case HISTORY -> history(graphics, account);
                 case ACCOUNT -> graphics.drawString(font, font.plainSubstrByWidth(

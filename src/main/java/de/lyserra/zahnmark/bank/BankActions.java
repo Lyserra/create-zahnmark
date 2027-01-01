@@ -50,6 +50,12 @@ public final class BankActions {
         Result result = switch (request.action()) {
             case REFRESH -> null;
             case OPEN -> ledger.open(id, name, request.text(), ZmConfig.MAX_ACCOUNTS.get(), Bank.random()).result();
+            case OPEN_COMPANY -> ledger.open(id, name, request.text(), Account.Kind.COMPANY,
+                    ZmConfig.MAX_COMPANIES.get(), Bank.random()).result();
+            case SET_RIGHTS -> member(ledger, iban, request.text())
+                    .map(member -> ledger.setRights(iban, id, member, (int) request.amount())).orElse(Result.NOT_A_MEMBER);
+            case SET_WAGE -> member(ledger, iban, request.text())
+                    .map(member -> ledger.setWage(iban, id, member, request.amount())).orElse(Result.NOT_A_MEMBER);
             case CLOSE -> ledger.close(iban, id);
             case DEPOSIT -> deposit(ledger, menu, player, iban, now);
             case WITHDRAW -> withdraw(ledger, player, iban, request.amount(), now);
@@ -62,12 +68,9 @@ public final class BankActions {
                         : ledger.addMember(iban, id, member.getUUID(), member.getGameProfile().getName());
             }
             case LEAVE -> ledger.removeMember(iban, id, id);
-            case REMOVE_MEMBER -> ledger.find(iban).filter(account -> account.isOwner(id)).isEmpty() ? Result.NOT_OWNER
-                    : ledger.find(iban).flatMap(account -> account.members().entrySet().stream()
-                            .filter(entry -> entry.getValue().equalsIgnoreCase(request.text().strip()))
-                            .map(Map.Entry::getKey).findFirst())
-                    .map(member -> ledger.removeMember(iban, id, member))
-                    .orElse(Result.NOT_A_MEMBER);
+            case REMOVE_MEMBER -> ledger.find(iban).filter(account -> account.canManage(id)).isEmpty() ? Result.NOT_OWNER
+                    : member(ledger, iban, request.text())
+                    .map(member -> ledger.removeMember(iban, id, member)).orElse(Result.NOT_A_MEMBER);
             case ISSUE_CARD -> issueCard(ledger, player, iban, request.text());
             case ISSUE_CHECKBOOK -> CheckActions.issueBook(ledger, player, iban);
             case LOCK_CARD, UNLOCK_CARD, REMOVE_CARD -> {
@@ -215,6 +218,12 @@ public final class BankActions {
         return Result.OK;
     }
 
+    private static Optional<UUID> member(Ledger ledger, String iban, String name) {
+        return ledger.find(iban).flatMap(account -> account.members().entrySet().stream()
+                .filter(entry -> entry.getValue().equalsIgnoreCase(name.strip()))
+                .map(Map.Entry::getKey).findFirst());
+    }
+
     public static void sync(ServerPlayer player, Result result) {
         List<AccountView> views = new ArrayList<>();
         for (Account account : Bank.get(player.server).accountsOf(player.getUUID())) {
@@ -226,7 +235,11 @@ public final class BankActions {
                     List.copyOf(account.members().values()),
                     owner ? account.cards().stream().map(card -> new AccountView.Card(card.id(), card.locked())).toList()
                             : List.of(),
-                    account.history().stream().limit(HISTORY_SHOWN).toList()));
+                    account.history().stream().limit(HISTORY_SHOWN).toList(),
+                    account.kind() == Account.Kind.COMPANY, account.canManage(player.getUUID()),
+                    account.kind() != Account.Kind.COMPANY || !account.canManage(player.getUUID()) ? List.of()
+                            : account.members().entrySet().stream().map(entry -> new AccountView.Staff(entry.getValue(),
+                            account.rights(entry.getKey()), account.wage(entry.getKey()), account.owed(entry.getKey()))).toList()));
         }
         PacketDistributor.sendToPlayer(player, new BankStatePayload(views, result == null ? "" : result.translationKey()));
     }

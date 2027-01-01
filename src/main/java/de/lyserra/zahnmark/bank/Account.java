@@ -4,17 +4,26 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /** State of one account. Only {@link Ledger} changes it. */
 public final class Account {
+    public static final int COLLECT = 1;
+    public static final int WITHDRAW = 2;
+    public static final int MANAGE = 4;
+    public static final int ALL_RIGHTS = COLLECT | WITHDRAW | MANAGE;
+
     final String iban;
     final UUID owner;
     String ownerName;
     String name;
     long balance;
+    final Map<UUID, Integer> rights = new HashMap<>();
+    final Map<UUID, Long> wages = new HashMap<>();
+    final Map<UUID, Long> owed = new HashMap<>();
     Kind kind = Kind.PRIVATE;
     final Map<UUID, String> members = new LinkedHashMap<>();
     final Map<UUID, Card> cards = new LinkedHashMap<>();
@@ -103,7 +112,40 @@ public final class Account {
         return owner.equals(player);
     }
 
+    /** Named on the account in any role. What they may do there depends on {@link #canCollect} and the rest. */
     public boolean canUse(UUID player) {
         return owner.equals(player) || members.containsKey(player);
+    }
+
+    private boolean has(UUID player, int right) {
+        return owner.equals(player)
+                || (members.containsKey(player) && (kind != Kind.COMPANY || (rights(player) & right) != 0));
+    }
+
+    /** May take money in for the account: pay in, and name it on registers, coin slots and invoices. */
+    public boolean canCollect(UUID player) {
+        return has(player, COLLECT);
+    }
+
+    /** May move money out: withdraw, transfer, write checks. */
+    public boolean canWithdraw(UUID player) {
+        return has(player, WITHDRAW);
+    }
+
+    /** May hire and dismiss. On anything but a company account that is the owner alone. */
+    public boolean canManage(UUID player) {
+        return owner.equals(player) || (kind == Kind.COMPANY && has(player, MANAGE));
+    }
+
+    public int rights(UUID player) {
+        return rights.getOrDefault(player, 0);
+    }
+
+    public long wage(UUID player) {
+        return wages.getOrDefault(player, 0L);
+    }
+
+    public long owed(UUID player) {
+        return owed.getOrDefault(player, 0L);
     }
 }

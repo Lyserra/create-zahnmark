@@ -159,4 +159,50 @@ class LedgerTest {
         assertEquals(Result.OK, ledger.open(anna, "a", "Eins", 3, stuck).result());
         assertEquals(Result.LIMIT_REACHED, ledger.open(anna, "a", "Zwei", 3, stuck).result());
     }
+
+    @Test
+    void companyRightsDecideWhatEmployeesMayDo() {
+        String company = ledger.open(anna, "Anna", "Schmiede", Account.Kind.COMPANY, 2, random).account().iban();
+        assertEquals(Result.OK, ledger.credit(company, "x", 1_000, "", Transaction.Type.DEPOSIT, 0));
+        assertEquals(Result.OK, ledger.addMember(company, anna, ben, "Ben"));
+        Account account = ledger.find(company).orElseThrow();
+        assertTrue(account.canCollect(ben));
+        assertEquals(Result.NO_ACCESS, ledger.withdraw(company, ben, "Ben", 10, 0));
+        assertEquals(Result.NOT_OWNER, ledger.setRights(company, ben, ben, Account.ALL_RIGHTS));
+        assertEquals(Result.OK, ledger.setRights(company, anna, ben, Account.COLLECT | Account.WITHDRAW));
+        assertEquals(Result.OK, ledger.withdraw(company, ben, "Ben", 10, 0));
+        assertFalse(account.canManage(ben));
+        assertEquals(Result.NOT_OWNER, ledger.setWage(company, ben, ben, 500));
+        assertEquals(Result.OK, ledger.setRights(company, anna, ben, Account.ALL_RIGHTS));
+        assertEquals(Result.NOT_OWNER, ledger.setWage(company, ben, ben, 500));
+        assertEquals(Result.NOT_OWNER, ledger.setRights(company, ben, ben, Account.ALL_RIGHTS));
+        for (int i = 0; i < 3; i++) {
+            open(anna);
+        }
+        assertEquals(3, ledger.accountsOf(anna).stream().filter(a -> a.kind() == Account.Kind.PRIVATE).count());
+    }
+
+    @Test
+    void wagesArePaidDailyAndCaughtUpLater() {
+        String company = ledger.open(anna, "Anna", "Schmiede", Account.Kind.COMPANY, 2, random).account().iban();
+        String bens = open(ben);
+        ledger.addMember(company, anna, ben, "Ben");
+        assertEquals(Result.OK, ledger.setWage(company, anna, ben, 100));
+        ledger.credit(company, "x", 150, "", Transaction.Type.DEPOSIT, 0);
+        ledger.runPayroll(5, 0);
+        assertEquals(0, ledger.find(bens).orElseThrow().balance(), "the first look only notes the day");
+        ledger.runPayroll(5, 0);
+        ledger.runPayroll(6, 0);
+        assertEquals(100, ledger.find(bens).orElseThrow().balance());
+        ledger.runPayroll(6, 0);
+        assertEquals(100, ledger.find(bens).orElseThrow().balance(), "one wage per day");
+        ledger.runPayroll(7, 0);
+        assertEquals(150, ledger.find(bens).orElseThrow().balance(), "pays what is there");
+        assertEquals(50, ledger.find(company).orElseThrow().owed(ben));
+        ledger.credit(company, "x", 500, "", Transaction.Type.DEPOSIT, 0);
+        ledger.runPayroll(7, 0);
+        assertEquals(200, ledger.find(bens).orElseThrow().balance(), "and makes up the rest later");
+        assertEquals(0, ledger.find(company).orElseThrow().owed(ben));
+        assertEquals(450, ledger.find(company).orElseThrow().balance());
+    }
 }

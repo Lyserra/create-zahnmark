@@ -266,6 +266,27 @@ public final class MintingTests {
                 && registry.treasury(mint.id()).backing() == 0, "the note turns back into its coins");
         helper.assertTrue(MintOfficeLogic.process(server, mint, note, false).isEmpty(), "but only while backing is left");
 
+        var ledger = de.lyserra.zahnmark.bank.Bank.get(server);
+        String cityIban = registry.treasury(mint.id()).iban();
+        helper.assertTrue(ledger.find(cityIban).isPresent(), "sealing the office opens the city account");
+        office.request(stranger, "tax", "", 100);
+        helper.assertTrue(registry.treasury(mint.id()).taxPermille() == 0, "strangers set no taxes");
+        office.request(owner, "tax", "", 100);
+        String shop = ledger.open(stranger.getUUID(), "fremder", "Laden", 3, new java.util.Random()).account().iban();
+        helper.setBlock(spot.east(), ZmBlocks.CASH_REGISTER.get());
+        var register = (de.lyserra.zahnmark.commerce.CashRegisterBlockEntity) helper.getBlockEntity(spot.east());
+        register.setOwner(stranger.getUUID());
+        register.setIban(shop);
+        register.addPosition(new de.lyserra.zahnmark.commerce.Position("Brot", 100));
+        ServerPlayer customer = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "kunde"));
+        customer.getInventory().clearContent();
+        customer.setPos(helper.absolutePos(spot.east()).getCenter());
+        customer.getInventory().add(Currency.circulating(Denomination.TALER, 1));
+        de.lyserra.zahnmark.commerce.RegisterActions.handle(new de.lyserra.zahnmark.network.RegisterActionPayload(
+                helper.absolutePos(spot.east()), de.lyserra.zahnmark.network.RegisterActionPayload.Action.PAY_CASH, "", 100), customer);
+        helper.assertTrue(ledger.find(shop).orElseThrow().balance() == 90 && ledger.find(cityIban).orElseThrow().balance() == 10,
+                "a tenth of the sale goes to the city");
+
         helper.setBlock(spot.south(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
                 .setValue(com.simibubi.create.content.kinetics.motor.CreativeMotorBlock.FACING, Direction.NORTH));
         helper.runAfterDelay(150, () -> {
