@@ -39,8 +39,8 @@ public final class InvoiceActions {
     }
 
     private static Result trySign(SignInvoicePayload request, ServerPlayer player, ItemStack form) {
-        List<Position> positions = request.positions();
-        String recipient = request.recipient().strip();
+        List<Position> positions = request.positions().stream().map(Position::cleaned).toList();
+        String recipient = Ledger.clean(request.recipient());
         if (recipient.isEmpty() || positions.isEmpty() || positions.size() > Position.MAX_POSITIONS
                 || !positions.stream().allMatch(Position::valid)
                 || request.dueDays() < 0 || request.dueDays() > MAX_DUE_DAYS) {
@@ -64,15 +64,16 @@ public final class InvoiceActions {
         InvoiceRegistry.get(player.server).sign(id, account.iban(), total);
         ItemStack invoice = new ItemStack(ZmItems.INVOICE.get());
         invoice.set(ZmDataComponents.INVOICE, new InvoiceData(id, player.getGameProfile().getName(),
-                clean(recipient), account.iban(), List.copyOf(positions), now,
+                recipient, account.iban(), List.copyOf(positions), now,
                 now + TimeUnit.DAYS.toMillis(request.dueDays()), false));
         form.shrink(1);
         player.getInventory().placeItemBackInInventory(invoice);
         return Result.OK;
     }
 
-    private static String clean(String text) {
-        return text.replace("\u00a7", "");
+    /** A copy only counts if it says what was signed, so nobody pays more than the paper in their hand shows. */
+    private static boolean matches(InvoiceRegistry.Entry entry, InvoiceData invoice) {
+        return entry != null && entry.iban().equals(invoice.iban()) && entry.total() == Position.total(invoice.positions());
     }
 
     public static void pay(PayInvoicePayload request, ServerPlayer player) {
@@ -84,7 +85,7 @@ public final class InvoiceActions {
         InvoiceRegistry registry = InvoiceRegistry.get(player.server);
         InvoiceRegistry.Entry entry = registry.find(invoice.id());
         Result result;
-        if (entry == null) {
+        if (!matches(entry, invoice)) {
             result = Result.NO_ACCOUNT;
         } else if (entry.paid()) {
             result = Result.ALREADY_PAID;
@@ -117,6 +118,6 @@ public final class InvoiceActions {
                 .limit(MAX_ACCOUNTS_SHOWN)
                 .map(account -> new InvoiceViewPayload.Option(account.iban(), account.name(), account.balance()))
                 .toList();
-        PacketDistributor.sendToPlayer(player, new InvoiceViewPayload(hand, invoice, entry != null, accounts, messageKey));
+        PacketDistributor.sendToPlayer(player, new InvoiceViewPayload(hand, invoice, matches(entry, invoice), accounts, messageKey));
     }
 }

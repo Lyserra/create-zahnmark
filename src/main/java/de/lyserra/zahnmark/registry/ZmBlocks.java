@@ -93,10 +93,11 @@ public final class ZmBlocks {
         for (SafeTier tier : SafeTier.values()) {
             SAFES.put(tier, REGISTRATE.block(tier.id(), p -> new SafeBlock(tier, p))
                     .initialProperties(SharedProperties::netheriteMetal)
-                    .properties(p -> p.strength(30, 3_600_000).pushReaction(PushReaction.BLOCK))
+                    .properties(p -> p.strength(-1, 3_600_000).pushReaction(PushReaction.BLOCK))
                     .transform(TagGen.pickaxeOnly())
                     .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE,
-                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
+                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")),
+                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_breakable")))
                     .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
                             prov.modLoc("block/" + ctx.getName() + "_side"),
                             prov.modLoc("block/safe_top"),

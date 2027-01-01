@@ -78,6 +78,7 @@
   "zahnmark.bank.result.not_owner": "Das darf nur der Inhaber",
   "zahnmark.bank.result.nothing_to_deposit": "Keine gültigen Münzen eingelegt",
   "zahnmark.bank.result.ok": "Erledigt",
+  "zahnmark.bank.result.price_changed": "Der Preis hat sich geändert, bitte prüfen",
   "zahnmark.bank.result.same_account": "Gleiches Konto",
   "zahnmark.bank.result.unknown_player": "Spieler ist nicht online",
   "zahnmark.bank.result.wrong_pin": "Falsche PIN",

@@ -79,7 +79,7 @@ public final class CommerceTests {
         customer.getInventory().add(fake);
 
         RegisterActions.handle(new RegisterActionPayload(helper.absolutePos(SPOT),
-                RegisterActionPayload.Action.PAY_CASH, "", 0), customer);
+                RegisterActionPayload.Action.PAY_CASH, "", 115), customer);
 
         helper.assertTrue(ledger.find(shop).orElseThrow().balance() == 115, "shop received the price");
         helper.assertTrue(count(customer, Denomination.TALER) == 0 && count(customer, Denomination.GROSCHEN) == 1
@@ -88,11 +88,19 @@ public final class CommerceTests {
         helper.assertTrue(customer.getInventory().countItem(ZmItems.RECEIPT.get()) == 1, "receipt handed out");
         helper.assertTrue(register.positions().isEmpty(), "sale is cleared");
 
+        ServerPlayer surprised = player(helper, "zm-surprised");
+        register.addPosition(new Position("Teuer", 100));
+        surprised.getInventory().add(Currency.circulating(Denomination.TALER, 1));
+        RegisterActions.handle(new RegisterActionPayload(helper.absolutePos(SPOT),
+                RegisterActionPayload.Action.PAY_CASH, "", 5), surprised);
+        helper.assertTrue(count(surprised, Denomination.TALER) == 1, "a price other than the one shown is not charged");
+        register.clearPositions();
+
         ServerPlayer broke = player(helper, "zm-broke");
         register.addPosition(new Position("Brot", 15));
         broke.getInventory().add(Currency.circulating(Denomination.STUEBER, 14));
         RegisterActions.handle(new RegisterActionPayload(helper.absolutePos(SPOT),
-                RegisterActionPayload.Action.PAY_CASH, "", 0), broke);
+                RegisterActionPayload.Action.PAY_CASH, "", 15), broke);
         helper.assertTrue(count(broke, Denomination.STUEBER) == 14 && ledger.find(shop).orElseThrow().balance() == 115,
                 "too little cash changes nothing");
 
@@ -133,7 +141,13 @@ public final class CommerceTests {
         forged.set(ZmDataComponents.INVOICE, new InvoiceData(data.id(), data.issuer(), data.recipient(), wallet,
                 List.of(new Position("Steine", 1)), data.issuedAt(), data.dueAt(), false));
 
-        payer.setItemInHand(InteractionHand.MAIN_HAND, forged);
+        ServerPlayer victim = player(helper, "zm-victim");
+        ledger.addMember(wallet, payer.getUUID(), victim.getUUID(), "zm-victim");
+        victim.setItemInHand(InteractionHand.MAIN_HAND, forged);
+        InvoiceActions.pay(new PayInvoicePayload(InteractionHand.MAIN_HAND, wallet), victim);
+        helper.assertTrue(ledger.find(wallet).orElseThrow().balance() == 1000, "a copy with altered text is refused");
+
+        payer.setItemInHand(InteractionHand.MAIN_HAND, invoice.copy());
         InvoiceActions.pay(new PayInvoicePayload(InteractionHand.MAIN_HAND, wallet), payer);
         helper.assertTrue(ledger.find(income).orElseThrow().balance() == 350
                 && ledger.find(wallet).orElseThrow().balance() == 650, "the signed sum goes to the signed account");

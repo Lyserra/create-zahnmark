@@ -22,7 +22,8 @@ public enum Result {
     NO_CARD,
     NO_BLANK_CARD,
     NOTHING_TO_DEPOSIT,
-    ALREADY_PAID;
+    ALREADY_PAID,
+    PRICE_CHANGED;
 
     public boolean ok() {
         return this == OK;

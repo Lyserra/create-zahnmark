@@ -51,7 +51,7 @@ public final class RegisterActions {
                 yield Result.OK;
             }
             case ADD -> !seller ? Result.NOT_OWNER
-                    : register.addPosition(new Position(request.text().strip(), request.amount())) ? Result.OK
+                    : register.addPosition(new Position(request.text(), request.amount()).cleaned()) ? Result.OK
                     : Result.INVALID_AMOUNT;
             case CLEAR -> {
                 if (!seller) {
@@ -80,6 +80,9 @@ public final class RegisterActions {
         }
         if (total <= 0) {
             return Result.INVALID_AMOUNT;
+        }
+        if (total != request.amount()) {
+            return Result.PRICE_CHANGED;
         }
         String name = player.getGameProfile().getName();
         long now = System.currentTimeMillis();

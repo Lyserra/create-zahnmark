@@ -15,10 +15,14 @@ public final class Throttle {
 
     public static boolean allow(ServerPlayer player) {
         int now = player.server.getTickCount();
-        Integer last = LAST.put(player.getUUID(), now);
+        Integer last = LAST.get(player.getUUID());
+        if (last != null && now >= last && now - last < MIN_TICKS) {
+            return false;
+        }
         if (LAST.size() > 4096) {
             LAST.clear();
         }
-        return last == null || now < last || now - last >= MIN_TICKS;
+        LAST.put(player.getUUID(), now);
+        return true;
     }
 }

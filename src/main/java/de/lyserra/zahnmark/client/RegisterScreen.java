@@ -71,11 +71,11 @@ public class RegisterScreen extends PanelScreen {
             });
             button(text("clear"), 8, 176, 184, () -> send(Action.CLEAR, "", 0));
         } else {
-            button(text("pay_cash"), 8, 156, 184, () -> send(Action.PAY_CASH, "", 0));
+            button(text("pay_cash"), 8, 156, 184, () -> send(Action.PAY_CASH, "", Position.total(state.positions())));
             pin = box(8, 176, 40, Ledger.PIN_LENGTH, Component.translatable("zahnmark.bank.pin_hint"));
             pin.setFilter(value -> value.chars().allMatch(c -> c >= '0' && c <= '9'));
             button(text("pay_card"), 52, 176, 140, () -> {
-                send(Action.PAY_CARD, pin.getValue(), 0);
+                send(Action.PAY_CARD, pin.getValue(), Position.total(state.positions()));
                 pin.setValue("");
             });
         }

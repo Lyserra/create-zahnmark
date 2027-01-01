@@ -19,9 +19,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class SafeBlock extends Block implements IBE<SafeBlockEntity> {
+    /**
+     * The block itself is unbreakable, which is what machines such as drills and schematic cannons look at.
+     * Owner and admins mine it as if it had this hardness.
+     */
+    private static final float OWNER_HARDNESS = 30;
+
     private final SafeTier tier;
 
     public SafeBlock(SafeTier tier, Properties properties) {
@@ -70,7 +77,11 @@ public class SafeBlock extends Block implements IBE<SafeBlockEntity> {
 
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-        return mayBreak(level, pos, player) ? super.getDestroyProgress(state, player, level, pos) : 0;
+        if (!mayBreak(level, pos, player)) {
+            return 0;
+        }
+        int divisor = EventHooks.doPlayerHarvestCheck(player, state, level, pos) ? 30 : 100;
+        return player.getDigSpeed(state, pos) / OWNER_HARDNESS / divisor;
     }
 
     @Override

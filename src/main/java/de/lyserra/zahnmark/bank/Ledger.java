@@ -344,7 +344,7 @@ public final class Ledger {
     }
 
     /** Drops formatting codes and control characters so stored text cannot restyle another player's screen. */
-    static String clean(String text) {
+    public static String clean(String text) {
         StringBuilder result = new StringBuilder(text.length());
         text.codePoints().filter(c -> c != 0xA7 && !Character.isISOControl(c)).forEach(result::appendCodePoint);
         return result.toString().strip();

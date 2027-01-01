@@ -1,6 +1,7 @@
 package de.lyserra.zahnmark.safe;
 
 import de.lyserra.zahnmark.bank.Bank;
+import de.lyserra.zahnmark.bank.Throttle;
 import de.lyserra.zahnmark.network.SafeCodePayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +13,7 @@ public final class SafeActions {
     }
 
     public static void handle(SafeCodePayload request, ServerPlayer player) {
-        if (!player.isAlive() || !player.level().isLoaded(request.pos())
+        if (!player.isAlive() || !Throttle.allow(player) || !player.level().isLoaded(request.pos())
                 || !player.canInteractWithBlock(request.pos(), 4.0)
                 || !(player.level().getBlockEntity(request.pos()) instanceof SafeBlockEntity safe)) {
             return;

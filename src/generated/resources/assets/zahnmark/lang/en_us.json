@@ -76,6 +76,7 @@
   "zahnmark.bank.result.not_owner": "Only the owner may do that",
   "zahnmark.bank.result.nothing_to_deposit": "No valid coins inserted",
   "zahnmark.bank.result.ok": "Done",
+  "zahnmark.bank.result.price_changed": "The price has changed, check again",
   "zahnmark.bank.result.same_account": "Same account",
   "zahnmark.bank.result.unknown_player": "Player is not online",
   "zahnmark.bank.result.wrong_pin": "Wrong PIN",
