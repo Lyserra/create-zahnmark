@@ -56,6 +56,7 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
     private EditBox memberName;
     private EditBox pin;
     private Button lockButton;
+    private Button closeButton;
 
     public BankScreen(BankMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -92,10 +93,13 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         memberName = add(Tab.ACCOUNT, box(8, ROW_2, 98, 16, "member_hint"));
         add(Tab.ACCOUNT, button("+", 110, ROW_2, 28, 16, () -> send(Action.ADD_MEMBER, memberName.getValue(), 0, "")));
         add(Tab.ACCOUNT, button("-", 140, ROW_2, 28, 16, () -> send(Action.REMOVE_MEMBER, memberName.getValue(), 0, "")));
-        add(Tab.ACCOUNT, button(text("close"), 110, ROW_3, 58, 16, () -> send(Action.CLOSE, "", 0, "")));
+        closeButton = add(Tab.ACCOUNT, button(text("close"), 110, ROW_3, 58, 16, () -> {
+            AccountView account = account();
+            send(account != null && !account.owner() ? Action.LEAVE : Action.CLOSE, "", 0, "");
+        }));
 
         pin = add(Tab.CARDS, box(8, ROW_1, 40, Ledger.PIN_LENGTH, "pin_hint"));
-        pin.setFilter(value -> value.chars().allMatch(Character::isDigit));
+        pin.setFilter(value -> value.chars().allMatch(c -> c >= '0' && c <= '9'));
         add(Tab.CARDS, button(text("issue_card"), 52, ROW_1, 116, 16, () -> {
             send(Action.ISSUE_CARD, pin.getValue(), 0, "");
             pin.setValue("");
@@ -146,6 +150,9 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         scroll = 0;
         tabWidgets.forEach((owner, widgets) -> widgets.forEach(widget -> widget.visible = owner == value));
         menu.setDepositVisible(value == Tab.CASH);
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, value == Tab.CASH ? 1 : 0);
+        }
         setFocused(null);
     }
 
@@ -229,6 +236,7 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         } else {
             centered(graphics, Component.literal(account.name()), 6, TEXT);
             centered(graphics, Component.literal(Iban.format(account.iban()) + "  " + Money.format(account.balance())), 18, 0x206020);
+            closeButton.setMessage(text(account.owner() ? "close" : "leave"));
             switch (tab) {
                 case HISTORY -> history(graphics, account);
                 case ACCOUNT -> graphics.drawString(font, font.plainSubstrByWidth(

@@ -21,12 +21,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Carries out what a player asks for at a bank counter. Every request is checked here again. */
 public final class BankActions {
     private static final int HISTORY_SHOWN = 30;
+    private static final int MAX_ACCOUNTS_SHOWN = 64;
 
     private BankActions() {
     }
 
     public static void handle(BankActionPayload request, ServerPlayer player) {
-        if (!(player.containerMenu instanceof BankMenu menu) || !menu.stillValid(player)) {
+        if (!(player.containerMenu instanceof BankMenu menu) || !menu.stillValid(player) || !Throttle.allow(player)) {
             return;
         }
         Ledger ledger = Bank.get(player.server);
@@ -36,7 +37,7 @@ public final class BankActions {
         String iban = request.iban();
         Result result = switch (request.action()) {
             case REFRESH -> null;
-            case OPEN -> ledger.open(id, name, request.text(), ZmConfig.MAX_ACCOUNTS.get(), player.getRandom()::nextInt).result();
+            case OPEN -> ledger.open(id, name, request.text(), ZmConfig.MAX_ACCOUNTS.get(), Bank.random()).result();
             case CLOSE -> ledger.close(iban, id);
             case DEPOSIT -> deposit(ledger, menu.deposit(), player, iban, now);
             case WITHDRAW -> withdraw(ledger, player, iban, request.amount(), now);
@@ -47,8 +48,9 @@ public final class BankActions {
                 yield member == null ? Result.UNKNOWN_PLAYER
                         : ledger.addMember(iban, id, member.getUUID(), member.getGameProfile().getName());
             }
-            case REMOVE_MEMBER -> ledger.find(iban)
-                    .flatMap(account -> account.members().entrySet().stream()
+            case LEAVE -> ledger.removeMember(iban, id, id);
+            case REMOVE_MEMBER -> ledger.find(iban).filter(account -> account.isOwner(id)).isEmpty() ? Result.NOT_OWNER
+                    : ledger.find(iban).flatMap(account -> account.members().entrySet().stream()
                             .filter(entry -> entry.getValue().equalsIgnoreCase(request.text().strip()))
                             .map(Map.Entry::getKey).findFirst())
                     .map(member -> ledger.removeMember(iban, id, member))
@@ -130,7 +132,7 @@ public final class BankActions {
         if (blank < 0) {
             return Result.NO_BLANK_CARD;
         }
-        Ledger.Issued issued = ledger.issueCard(iban, player.getUUID(), pin, player.getRandom()::nextInt);
+        Ledger.Issued issued = ledger.issueCard(iban, player.getUUID(), pin, Bank.random());
         if (!issued.result().ok()) {
             return issued.result();
         }
@@ -144,6 +146,9 @@ public final class BankActions {
     public static void sync(ServerPlayer player, Result result) {
         List<AccountView> views = new ArrayList<>();
         for (Account account : Bank.get(player.server).accountsOf(player.getUUID())) {
+            if (views.size() >= MAX_ACCOUNTS_SHOWN) {
+                break;
+            }
             boolean owner = account.isOwner(player.getUUID());
             views.add(new AccountView(account.iban(), account.name(), account.ownerName(), owner, account.balance(),
                     List.copyOf(account.members().values()),

@@ -5,6 +5,7 @@ import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.currency.Seal;
 import de.lyserra.zahnmark.bank.CardData;
+import de.lyserra.zahnmark.commerce.ReceiptData;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.UUIDUtil;
@@ -29,6 +30,9 @@ public final class ZmDataComponents {
 
     public static final Supplier<DataComponentType<CardData>> CARD = COMPONENTS.registerComponentType("card",
             b -> b.persistent(CardData.CODEC).networkSynchronized(CardData.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<ReceiptData>> RECEIPT = COMPONENTS.registerComponentType("receipt",
+            b -> b.persistent(ReceiptData.CODEC).networkSynchronized(ReceiptData.STREAM_CODEC));
 
     private ZmDataComponents() {
     }

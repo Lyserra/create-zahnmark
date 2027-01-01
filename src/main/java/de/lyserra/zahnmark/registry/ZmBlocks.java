@@ -5,6 +5,8 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
 import de.lyserra.zahnmark.bank.BankCounterBlock;
+import de.lyserra.zahnmark.commerce.CashRegisterBlock;
+import de.lyserra.zahnmark.commerce.MoneyCounterBlock;
 import de.lyserra.zahnmark.mint.press.MintingPressBlock;
 import net.minecraft.world.level.material.MapColor;
 import com.tterrag.registrate.builders.BlockBuilder;
@@ -51,6 +53,30 @@ public final class ZmBlocks {
                     prov.modLoc("block/bank_counter_side"),
                     prov.modLoc("block/bank_counter_bottom"),
                     prov.modLoc("block/bank_counter_top"))))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<CashRegisterBlock> CASH_REGISTER = REGISTRATE
+            .block("cash_register", CashRegisterBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .properties(p -> p.mapColor(MapColor.METAL))
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
+                    prov.modLoc("block/cash_register_side"),
+                    prov.modLoc("block/minting_press_bottom"),
+                    prov.modLoc("block/cash_register_top"))))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<MoneyCounterBlock> MONEY_COUNTER = REGISTRATE
+            .block("money_counter", MoneyCounterBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .properties(p -> p.mapColor(MapColor.METAL))
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
+                    prov.modLoc("block/money_counter_side"),
+                    prov.modLoc("block/minting_press_bottom"),
+                    prov.modLoc("block/money_counter_top"))))
             .simpleItem()
             .register();
 

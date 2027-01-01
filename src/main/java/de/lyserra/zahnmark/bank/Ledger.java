@@ -58,7 +58,7 @@ public final class Ledger {
     }
 
     public Opened open(UUID owner, String ownerName, String name, int limit, RandomGenerator random) {
-        String cleaned = name.strip();
+        String cleaned = clean(name);
         if (cleaned.isEmpty() || cleaned.length() > MAX_NAME_LENGTH) {
             return new Opened(Result.INVALID_NAME, null);
         }
@@ -66,10 +66,16 @@ public final class Ledger {
         if (owned >= limit) {
             return new Opened(Result.LIMIT_REACHED, null);
         }
-        String iban;
-        do {
-            iban = Iban.random(random);
-        } while (accounts.containsKey(iban));
+        String iban = null;
+        for (int attempt = 0; attempt < 1000 && iban == null; attempt++) {
+            String candidate = Iban.random(random);
+            if (!accounts.containsKey(candidate)) {
+                iban = candidate;
+            }
+        }
+        if (iban == null) {
+            return new Opened(Result.LIMIT_REACHED, null);
+        }
         Account account = new Account(iban, owner, ownerName, cleaned);
         accounts.put(iban, account);
         onChange.run();
@@ -147,6 +153,14 @@ public final class Ledger {
         return move(source, to, actorName, amount, note, type, now);
     }
 
+    public Result checkCredit(String to, long amount) {
+        Account target = find(to).orElse(null);
+        if (target == null) {
+            return Result.NO_ACCOUNT;
+        }
+        return amount <= 0 || Long.MAX_VALUE - target.balance < amount ? Result.INVALID_AMOUNT : Result.OK;
+    }
+
     /** Credits money that was handed over in cash, for example at a register. */
     public Result credit(String to, String actorName, long amount, String note, Transaction.Type type, long now) {
         Account target = find(to).orElse(null);
@@ -164,6 +178,12 @@ public final class Ledger {
 
     private Result move(Account source, String to, String actorName, long amount, String note,
                         Transaction.Type type, long now) {
+        if (amount <= 0) {
+            return Result.INVALID_AMOUNT;
+        }
+        if (source.balance < amount) {
+            return Result.INSUFFICIENT_FUNDS;
+        }
         Account target = find(to).orElse(null);
         if (target == null) {
             return Result.NO_ACCOUNT;
@@ -171,11 +191,8 @@ public final class Ledger {
         if (source == target) {
             return Result.SAME_ACCOUNT;
         }
-        if (amount <= 0 || Long.MAX_VALUE - target.balance < amount) {
+        if (Long.MAX_VALUE - target.balance < amount) {
             return Result.INVALID_AMOUNT;
-        }
-        if (source.balance < amount) {
-            return Result.INSUFFICIENT_FUNDS;
         }
         String text = clip(note);
         source.balance -= amount;
@@ -210,7 +227,7 @@ public final class Ledger {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.isOwner(actor)) {
+        if (!account.isOwner(actor) && !(actor.equals(member) && account.members.containsKey(member))) {
             return Result.NOT_OWNER;
         }
         if (account.members.remove(member) == null) {
@@ -326,8 +343,20 @@ public final class Ledger {
         }
     }
 
+    /** Drops formatting codes and control characters so stored text cannot restyle another player's screen. */
+    static String clean(String text) {
+        StringBuilder result = new StringBuilder(text.length());
+        text.codePoints().filter(c -> c != 0xA7 && !Character.isISOControl(c)).forEach(result::appendCodePoint);
+        return result.toString().strip();
+    }
+
+    static String clip(String text, int length) {
+        String cleaned = clean(text);
+        return cleaned.length() > length ? cleaned.substring(0, length) : cleaned;
+    }
+
     private static String clip(String note) {
-        String cleaned = note.strip();
+        String cleaned = clean(note);
         return cleaned.length() > MAX_NOTE_LENGTH ? cleaned.substring(0, MAX_NOTE_LENGTH) : cleaned;
     }
 

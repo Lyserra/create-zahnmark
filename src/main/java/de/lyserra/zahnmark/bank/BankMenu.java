@@ -63,10 +63,17 @@ public class BankMenu extends AbstractContainerMenu {
         depositVisible = visible;
     }
 
+    /** The screen reports which tab is shown, so coins are never shift-clicked into a hidden row. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        depositVisible = id == 1;
+        return true;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) {
+        if (!slot.hasItem() || !depositVisible) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = slot.getItem();

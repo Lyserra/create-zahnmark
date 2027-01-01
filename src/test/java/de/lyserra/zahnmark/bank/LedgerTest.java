@@ -142,4 +142,21 @@ class LedgerTest {
         assertEquals(Result.OK, ledger.close(iban, anna));
         assertTrue(ledger.find(iban).isEmpty());
     }
+
+    @Test
+    void membersMayLeaveAndTextIsCleaned() {
+        String iban = open(anna);
+        ledger.addMember(iban, anna, ben, "b");
+        assertEquals(Result.NOT_OWNER, ledger.removeMember(iban, ben, anna));
+        assertEquals(Result.OK, ledger.removeMember(iban, ben, ben));
+        assertFalse(ledger.find(iban).orElseThrow().canUse(ben));
+        assertEquals("cRot", ledger.open(ben, "b", " \u00a7cRot\n", 3, random).account().name());
+    }
+
+    @Test
+    void ibansStayUniqueWithAWeakGenerator() {
+        java.util.random.RandomGenerator stuck = () -> 0L;
+        assertEquals(Result.OK, ledger.open(anna, "a", "Eins", 3, stuck).result());
+        assertEquals(Result.LIMIT_REACHED, ledger.open(anna, "a", "Zwei", 3, stuck).result());
+    }
 }

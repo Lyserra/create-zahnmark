@@ -5,6 +5,8 @@
     "zahnmark:raw_silver_block",
     "zahnmark:silver_block",
     "zahnmark:minting_press",
-    "zahnmark:bank_counter"
+    "zahnmark:bank_counter",
+    "zahnmark:cash_register",
+    "zahnmark:money_counter"
   ]
 }

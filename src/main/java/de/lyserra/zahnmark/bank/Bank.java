@@ -2,7 +2,9 @@ package de.lyserra.zahnmark.bank;
 
 import com.mojang.logging.LogUtils;
 import de.lyserra.zahnmark.config.ZmConfig;
+import java.security.SecureRandom;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,8 +17,14 @@ import org.slf4j.Logger;
 public final class Bank extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String NAME = "zahnmark_bank";
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int MAX_PLAYER_NAME = 32;
 
     private final Ledger ledger = new Ledger(() -> ZmConfig.HISTORY_SIZE.get(), this::setDirty);
+
+    public static RandomGenerator random() {
+        return RANDOM;
+    }
 
     Ledger ledger() {
         return ledger;
@@ -36,12 +44,14 @@ public final class Bank extends SavedData {
                 LOGGER.warn("Skipping malformed account entry: {}", iban);
                 continue;
             }
-            Account account = new Account(iban, entry.getUUID("owner"), entry.getString("ownerName"), entry.getString("name"));
+            Account account = new Account(iban, entry.getUUID("owner"),
+                    Ledger.clip(entry.getString("ownerName"), MAX_PLAYER_NAME),
+                    Ledger.clip(entry.getString("name"), Ledger.MAX_NAME_LENGTH));
             account.balance = Math.max(0, entry.getLong("balance"));
             for (Tag rawMember : entry.getList("members", Tag.TAG_COMPOUND)) {
                 CompoundTag member = (CompoundTag) rawMember;
                 if (member.hasUUID("id")) {
-                    account.members.put(member.getUUID("id"), member.getString("name"));
+                    account.members.put(member.getUUID("id"), Ledger.clip(member.getString("name"), MAX_PLAYER_NAME));
                 }
             }
             for (Tag rawCard : entry.getList("cards", Tag.TAG_COMPOUND)) {
@@ -58,7 +68,9 @@ public final class Bank extends SavedData {
                 CompoundTag line = (CompoundTag) rawLine;
                 account.history.addLast(new Transaction(line.getLong("time"),
                         Transaction.Type.byName(line.getString("type")), line.getLong("amount"),
-                        line.getString("counterparty"), line.getString("actor"), line.getString("note")));
+                        Ledger.clip(line.getString("counterparty"), Iban.LENGTH),
+                        Ledger.clip(line.getString("actor"), MAX_PLAYER_NAME),
+                        Ledger.clip(line.getString("note"), Ledger.MAX_NOTE_LENGTH)));
             }
             bank.ledger.accounts.put(iban, account);
         }

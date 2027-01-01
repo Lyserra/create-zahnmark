@@ -13,6 +13,8 @@ public final class ZmNetwork {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToServer(BankActionPayload.TYPE, BankActionPayload.STREAM_CODEC, BankActionPayload::handle);
         registrar.playToClient(BankStatePayload.TYPE, BankStatePayload.STREAM_CODEC, BankStatePayload::handle);
+        registrar.playToServer(RegisterActionPayload.TYPE, RegisterActionPayload.STREAM_CODEC, RegisterActionPayload::handle);
+        registrar.playToClient(RegisterStatePayload.TYPE, RegisterStatePayload.STREAM_CODEC, RegisterStatePayload::handle);
         registrar.playToServer(OpenWalletPayload.TYPE, OpenWalletPayload.STREAM_CODEC, OpenWalletPayload::handle);
     }
 }

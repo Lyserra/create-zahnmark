@@ -15,7 +15,7 @@ public record BankActionPayload(Action action, String iban, String text, long am
     private static final int MAX_TEXT = 48;
 
     public enum Action {
-        REFRESH, OPEN, CLOSE, DEPOSIT, WITHDRAW, TRANSFER, ADD_MEMBER, REMOVE_MEMBER,
+        REFRESH, OPEN, CLOSE, DEPOSIT, WITHDRAW, TRANSFER, ADD_MEMBER, REMOVE_MEMBER, LEAVE,
         ISSUE_CARD, LOCK_CARD, UNLOCK_CARD, REMOVE_CARD
     }
 

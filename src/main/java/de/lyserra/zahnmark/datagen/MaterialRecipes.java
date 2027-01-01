@@ -86,6 +86,18 @@ final class MaterialRecipes extends RecipeProvider {
                 .requires(Items.PAPER).requires(brassSheet)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/blank_card"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.CASH_REGISTER)
+                .pattern("BGB").pattern("ICI").pattern("III")
+                .define('B', brassSheet).define('G', Tags.Items.GLASS_PANES).define('I', ironSheet)
+                .define('C', AllBlocks.ANDESITE_CASING)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/cash_register"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MONEY_COUNTER)
+                .pattern("BLB").pattern("ICI")
+                .define('B', brassSheet).define('L', ZmItems.LOUPE).define('I', ironSheet)
+                .define('C', AllBlocks.ANDESITE_CASING)
+                .unlockedBy("has_item", has(ZmItems.LOUPE))
+                .save(out, Zahnmark.id("crafting/money_counter"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
                 .pattern("BBB").pattern("CPC").pattern("ASA")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)

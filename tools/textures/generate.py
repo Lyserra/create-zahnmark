@@ -353,6 +353,53 @@ def counter_face(kind):
     return img
 
 
+def device_face(kind):
+    img = machine_face("bottom" if kind.endswith("top") else "plain" + kind)
+    px = img.load()
+    for y in range(2, 14):
+        for x in range(2, 14):
+            px[x, y] = rgb(IRON[3])
+    if kind == "register_side":
+        for y in range(3, 7):
+            for x in range(3, 13):
+                px[x, y] = rgb(["#1d2b22", "#2f4a38", "#4d7a5a"][1 if y in (3, 6) or x in (3, 12) else 2 if (x + y) % 3 == 0 else 0])
+        for y in (9, 11):
+            for x in (4, 7, 10):
+                px[x, y] = rgb(BRASS[5])
+                px[x + 1, y] = rgb(BRASS[3])
+    elif kind == "register_top":
+        for y in range(4, 12):
+            for x in range(3, 13):
+                px[x, y] = rgb(BRASS[2 if x in (3, 12) or y in (4, 11) else 4 + (x + y) % 2])
+    elif kind == "counter_side":
+        for y in range(5, 11):
+            for x in range(4, 12):
+                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+                if d <= 9:
+                    px[x, y] = rgb(BRASS[2 if d > 5 else 6 if x + y < 15 else 4])
+    else:
+        for x in range(4, 12):
+            px[x, 7] = rgb(IRON[0])
+            px[x, 8] = rgb(BRASS[5])
+    return img
+
+
+def receipt():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paper = ["#8a8474", "#b9b39f", "#dcd7c4", "#f2eedf", "#ffffff"]
+    for y in range(2, 14):
+        for x in range(4, 12):
+            jag = y == 13 and x % 2 == 0
+            if jag:
+                continue
+            edge = x in (4, 11) or y in (2, 13)
+            img.putpixel((x, y), rgb(paper[(1 if x + y > 14 else 2) if edge else 3]))
+    for y, width in ((4, 5), (6, 4), (8, 5), (10, 3)):
+        for x in range(6, 6 + width):
+            img.putpixel((x, y), rgb(paper[0]))
+    return img
+
+
 def card(ramp, chip):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(4, 12):
@@ -494,6 +541,11 @@ def build():
         "block/bank_counter_side": counter_face("side"),
         "block/bank_counter_top": counter_face("top"),
         "block/bank_counter_bottom": counter_face("bottom"),
+        "item/receipt": receipt(),
+        "block/cash_register_side": device_face("register_side"),
+        "block/cash_register_top": device_face("register_top"),
+        "block/money_counter_side": device_face("counter_side"),
+        "block/money_counter_top": device_face("counter_top"),
         "item/blank_card": card(IRON, False),
         "item/bank_card": card(BRASS, True),
         **{f"item/{name}": template(COIN, ramp) for name, ramp in COINS.items()},

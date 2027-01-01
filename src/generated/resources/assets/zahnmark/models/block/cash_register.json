@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "zahnmark:block/minting_press_bottom",
+    "side": "zahnmark:block/cash_register_side",
+    "top": "zahnmark:block/cash_register_top"
+  }
+}
