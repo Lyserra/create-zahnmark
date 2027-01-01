@@ -4,15 +4,16 @@ import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
-import de.lyserra.zahnmark.currency.Seal;
+import de.lyserra.zahnmark.note.NoteItem;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmItems;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What the motif and seal stamps do to one item. Punching blanks out of sheets is an ordinary
- * deploying recipe; these two steps depend on what the stamp itself carries.
+ * What the motif stamp and the seal do to one item. Punching blanks out of sheets is an ordinary
+ * deploying recipe; embossing depends on what the stamp itself carries.
  */
 public final class MintingLogic {
     private MintingLogic() {
@@ -25,10 +26,6 @@ public final class MintingLogic {
         if (stamp.is(ZmItems.MOTIF_STAMP.get())) {
             return emboss(MotifStampItem.motif(stamp), input);
         }
-        Seal seal = stamp.get(ZmDataComponents.SEAL);
-        if (stamp.is(ZmItems.SEAL_STAMP.get()) && seal != null) {
-            return seal(seal, input);
-        }
         return Optional.empty();
     }
 
@@ -40,16 +37,22 @@ public final class MintingLogic {
                 return Optional.of(coin);
             }
         }
+        if (blank.getItem() instanceof NoteItem note && !note.sealed() && !blank.has(ZmDataComponents.MOTIF)) {
+            ItemStack printed = blank.copyWithCount(1);
+            printed.set(ZmDataComponents.MOTIF, motif);
+            return Optional.of(printed);
+        }
         return Optional.empty();
     }
 
-    private static Optional<ItemStack> seal(Seal seal, ItemStack coin) {
+    /** Seals one embossed coin. Only a mint office with the city's stamp does this. */
+    public static Optional<ItemStack> seal(UUID mint, ItemStack coin) {
         Minting minting = coin.get(ZmDataComponents.MINTING);
         if (!(coin.getItem() instanceof CoinItem) || minting == null || minting.seal().isPresent()) {
             return Optional.empty();
         }
         ItemStack sealed = coin.copyWithCount(1);
-        sealed.set(ZmDataComponents.MINTING, minting.sealedBy(seal.mint()));
+        sealed.set(ZmDataComponents.MINTING, minting.sealedBy(mint));
         return Optional.of(sealed);
     }
 }

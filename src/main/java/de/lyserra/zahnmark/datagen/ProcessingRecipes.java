@@ -2,7 +2,9 @@ package de.lyserra.zahnmark.datagen;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.api.data.recipe.DeployingRecipeGen;
+import com.simibubi.create.api.data.recipe.MixingRecipeGen;
 import com.simibubi.create.api.data.recipe.PressingRecipeGen;
+import net.minecraft.world.item.Items;
 import com.simibubi.create.api.data.recipe.WashingRecipeGen;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.registry.ZmItems;
@@ -19,6 +21,7 @@ final class ProcessingRecipes {
         Pressing(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId) {
             super(output, registries, modId);
             create("silver_sheet", b -> b.require(ZmTags.SILVER_INGOTS).output(ZmItems.SILVER_SHEET));
+            create("security_paper", b -> b.require(ZmItems.SECURITY_PULP).output(ZmItems.SECURITY_PAPER));
         }
     }
 
@@ -32,6 +35,14 @@ final class ProcessingRecipes {
                         .toolNotConsumed()
                         .output(ZmItems.BLANKS.get(denomination), 4));
             }
+        }
+    }
+
+    static final class Mixing extends MixingRecipeGen {
+        Mixing(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId) {
+            super(output, registries, modId);
+            create("security_pulp", b -> b.require(Items.PAPER).require(Items.PAPER).require(Items.STRING)
+                    .output(ZmItems.SECURITY_PULP, 2));
         }
     }
 

@@ -2,6 +2,13 @@ package de.lyserra.zahnmark.bank;
 
 import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.currency.Currency;
+import de.lyserra.zahnmark.mint.MintRegistry;
+import de.lyserra.zahnmark.note.NoteItem;
+import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.registry.ZmDataComponents;
+import java.util.LinkedHashMap;
+import java.util.Optional;
+
 import de.lyserra.zahnmark.currency.Money;
 import de.lyserra.zahnmark.network.AccountView;
 import de.lyserra.zahnmark.network.BankActionPayload;
@@ -20,6 +27,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Carries out what a player asks for at a bank counter. Every request is checked here again. */
 public final class BankActions {
+    private static final long MAX_NOTE_WITHDRAWAL = 64 * NoteValue.HUNDRED.value();
+
     private static final int HISTORY_SHOWN = 30;
     private static final int MAX_ACCOUNTS_SHOWN = 64;
 
@@ -39,8 +48,9 @@ public final class BankActions {
             case REFRESH -> null;
             case OPEN -> ledger.open(id, name, request.text(), ZmConfig.MAX_ACCOUNTS.get(), Bank.random()).result();
             case CLOSE -> ledger.close(iban, id);
-            case DEPOSIT -> deposit(ledger, menu.deposit(), player, iban, now);
+            case DEPOSIT -> deposit(ledger, menu, player, iban, now);
             case WITHDRAW -> withdraw(ledger, player, iban, request.amount(), now);
+            case WITHDRAW_NOTES -> withdrawNotes(ledger, menu, player, iban, request.amount(), now);
             case TRANSFER -> ledger.transfer(iban, request.text(), id, name, request.amount(), request.extra(),
                     Transaction.Type.TRANSFER, now);
             case ADD_MEMBER -> {
@@ -71,13 +81,16 @@ public final class BankActions {
         sync(player, result);
     }
 
-    private static Result deposit(Ledger ledger, Container coins, ServerPlayer player, String iban, long now) {
+    static Result deposit(Ledger ledger, BankMenu menu, ServerPlayer player, String iban, long now) {
+        Container money = menu.deposit();
+        Optional<UUID> city = menu.mint(player.level()).filter(id -> MintRegistry.get(player.server).byId(id).isPresent());
         long value = 0;
         List<Integer> accepted = new ArrayList<>();
-        for (int slot = 0; slot < coins.getContainerSize(); slot++) {
-            long worth = Currency.legalValue(player.server, coins.getItem(slot));
+        for (int slot = 0; slot < money.getContainerSize(); slot++) {
+            ItemStack stack = money.getItem(slot);
+            long worth = stack.getItem() instanceof NoteItem && city.isEmpty() ? 0 : Currency.legalValue(player.server, stack);
             if (worth > 0) {
-                value += worth;
+                value = Math.addExact(value, worth);
                 accepted.add(slot);
             }
         }
@@ -88,8 +101,63 @@ public final class BankActions {
         if (!check.ok()) {
             return check;
         }
-        accepted.forEach(slot -> coins.setItem(slot, ItemStack.EMPTY));
+        for (int slot : accepted) {
+            ItemStack stack = money.getItem(slot);
+            if (stack.getItem() instanceof NoteItem note) {
+                MintRegistry.get(player.server).changeStock(city.get(), stockKey(stack.get(ZmDataComponents.NOTE_SEAL), note.value()),
+                        stack.getCount());
+            }
+            money.setItem(slot, ItemStack.EMPTY);
+        }
         return ledger.deposit(iban, player.getUUID(), player.getGameProfile().getName(), value, now);
+    }
+
+    private static String stockKey(UUID issuer, NoteValue value) {
+        return issuer + ":" + value.name();
+    }
+
+    /**
+     * Pays out in notes the counter's city has in stock, largest first. Every note handed out was paid in
+     * before, so its backing still sits in the mint office of the city that sealed it.
+     */
+    static Result withdrawNotes(Ledger ledger, BankMenu menu, ServerPlayer player, String iban, long amount, long now) {
+        MintRegistry registry = MintRegistry.get(player.server);
+        Optional<UUID> city = menu.mint(player.level()).filter(id -> registry.byId(id).isPresent());
+        if (city.isEmpty()) {
+            return Result.NOT_LINKED;
+        }
+        if (amount <= 0 || amount > MAX_NOTE_WITHDRAWAL) {
+            return Result.INVALID_AMOUNT;
+        }
+        Map<String, Integer> plan = new LinkedHashMap<>();
+        long left = amount;
+        NoteValue[] values = NoteValue.values();
+        for (int i = values.length - 1; i >= 0 && left > 0; i--) {
+            for (Map.Entry<String, Integer> entry : registry.treasury(city.get()).noteStock().entrySet()) {
+                if (entry.getKey().endsWith(":" + values[i].name()) && left >= values[i].value()) {
+                    int count = (int) Math.min(entry.getValue(), left / values[i].value());
+                    plan.put(entry.getKey(), count);
+                    left -= count * values[i].value();
+                }
+            }
+        }
+        if (left != 0) {
+            return Result.NO_NOTES;
+        }
+        Result result = ledger.withdraw(iban, player.getUUID(), player.getGameProfile().getName(), amount, now);
+        if (!result.ok()) {
+            return result;
+        }
+        plan.forEach((key, count) -> {
+            String[] parts = key.split(":");
+            registry.changeStock(city.get(), key, -count);
+            NoteValue value = NoteValue.valueOf(parts[1]);
+            for (int rest = count; rest > 0; rest -= 64) {
+                player.getInventory().placeItemBackInInventory(
+                        NoteItem.sealed(value, UUID.fromString(parts[0]), null, Math.min(64, rest)));
+            }
+        });
+        return result;
     }
 
     private static Result withdraw(Ledger ledger, ServerPlayer player, String iban, long amount, long now) {

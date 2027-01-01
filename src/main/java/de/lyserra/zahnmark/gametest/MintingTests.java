@@ -22,6 +22,14 @@ import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.mint.MintRegistry;
 import de.lyserra.zahnmark.mint.SealStampItem;
+import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
+import de.lyserra.zahnmark.mint.office.MintOfficeLogic;
+import de.lyserra.zahnmark.note.NoteItem;
+import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.mint.office.MintOfficeBlockEntity;
+import de.lyserra.zahnmark.registry.ZmBlocks;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.items.IItemHandler;
 import de.lyserra.zahnmark.mint.MintingLogic;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmItems;
@@ -61,12 +69,11 @@ public final class MintingTests {
         helper.assertTrue(Currency.authenticity(server, embossed) == Authenticity.UNSEALED, "embossed coin is unsealed");
         helper.assertTrue(Currency.legalValue(server, embossed) == 0, "unsealed coin has no value");
 
-        ItemStack sealed = MintingLogic.result(SealStampItem.create(mint), embossed).orElseThrow();
+        ItemStack sealed = MintingLogic.seal(mint.id(), embossed).orElseThrow();
         helper.assertTrue(Currency.authenticity(server, sealed) == Authenticity.GENUINE, "a colony's seal is genuine");
         helper.assertTrue(Currency.legalValue(server, sealed) == 1, "genuine Stüber is worth one");
 
-        ItemStack forgedStamp = SealStampItem.create(new MintRegistry.Mint(UUID.randomUUID(), "Teststadt", UUID.randomUUID()));
-        ItemStack forged = MintingLogic.result(forgedStamp, embossed).orElseThrow();
+        ItemStack forged = MintingLogic.seal(UUID.randomUUID(), embossed).orElseThrow();
         helper.assertTrue(Currency.authenticity(server, forged) == Authenticity.COUNTERFEIT, "a seal no colony owns is counterfeit");
         helper.assertTrue(Currency.legalValue(server, forged) == 0, "counterfeit coin has no value");
         helper.succeed();
@@ -92,14 +99,14 @@ public final class MintingTests {
 
         ItemStack blank = new ItemStack(ZmItems.BLANKS.get(Denomination.DUKAT).get());
         ItemStack embossed = MintingLogic.result(new ItemStack(ZmItems.MOTIF_STAMP.get()), blank).orElseThrow();
-        ItemStack sealed = MintingLogic.result(SealStampItem.create(first), embossed).orElseThrow();
-        helper.assertTrue(MintingLogic.result(SealStampItem.create(second), sealed).isEmpty(), "second seal is refused");
+        ItemStack sealed = MintingLogic.seal(first.id(), embossed).orElseThrow();
+        helper.assertTrue(MintingLogic.seal(second.id(), sealed).isEmpty(), "second seal is refused");
 
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
-    public static void deployerSealsCoinsWithItsStamp(GameTestHelper helper) {
+    public static void deployerEmbossesButNeverSeals(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         MintRegistry registry = MintRegistry.get(server);
         MintRegistry.Mint mint = registry.found(UUID.randomUUID(), "Teststadt").orElseThrow();
@@ -111,14 +118,17 @@ public final class MintingTests {
                     new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get())).orElseThrow();
 
             deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, SealStampItem.create(mint));
-            var recipe = deployer.getRecipe(embossed);
-            helper.assertTrue(recipe != null, "a deployer holding a seal stamp accepts embossed coins");
-            List<ItemStack> results = RecipeApplier.applyRecipeOn(helper.getLevel(), embossed.copyWithCount(1), recipe.value(), true);
-            helper.assertTrue(results.size() == 1 && Currency.legalValue(server, results.get(0)) == 100,
-                    "the result is one genuine Taler");
+            helper.assertTrue(deployer.getRecipe(embossed) == null, "a deployer cannot seal, only the mint office can");
+
+            deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ZmItems.MOTIF_STAMP.get()));
+            var recipe = deployer.getRecipe(new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get()));
+            helper.assertTrue(recipe != null, "a deployer holding a motif stamp embosses blanks");
+            List<ItemStack> results = RecipeApplier.applyRecipeOn(helper.getLevel(),
+                    new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get()), recipe.value(), true);
+            helper.assertTrue(results.size() == 1 && Currency.legalValue(server, results.get(0)) == 0,
+                    "the result is one coin that is not money yet");
             helper.assertTrue(deployer.getRecipe(Currency.circulating(Denomination.TALER, 1)) == null,
                     "finished coins are left alone");
-            helper.assertTrue(deployer.getRecipe(results.get(0)) == null, "sealed coins are left alone");
 
             deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ZmItems.PUNCH_STAMP.get()));
             var punching = deployer.getRecipe(new ItemStack(ZmItems.SILVER_SHEET.get()));
@@ -190,5 +200,77 @@ public final class MintingTests {
         IMinecoloniesAPI.getInstance().getColonyManager().deleteColonyByDimension(second.getID(), false, second.getDimension());
         IMinecoloniesAPI.getInstance().getColonyManager().deleteColonyByDimension(colony.getID(), false, colony.getDimension());
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void mintOfficeSealsCoinsAndKeepsStrangersOut(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        MintRegistry registry = MintRegistry.get(server);
+        ServerPlayer owner = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "stadtherr"));
+        ServerPlayer stranger = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "fremder"));
+        MintRegistry.Mint mint = registry.found(owner.getUUID(), "Amtsstadt").orElseThrow();
+        BlockPos spot = new BlockPos(0, 1, 0);
+        helper.setBlock(spot, ZmBlocks.MINT_OFFICE.get());
+        MintOfficeBlockEntity office = (MintOfficeBlockEntity) helper.getBlockEntity(spot);
+        BlockPos at = helper.absolutePos(spot);
+        helper.assertTrue(MintOfficeBlock.mayBreak(helper.getLevel(), at, stranger), "an empty office belongs to nobody");
+
+        ItemStack forgedStamp = SealStampItem.create(new MintRegistry.Mint(UUID.randomUUID(), "Nirgendwo", UUID.randomUUID()));
+        office.useItem(stranger, forgedStamp);
+        helper.assertTrue(!office.hasSeal() && forgedStamp.getCount() == 1, "a stamp of no colony is refused");
+        ItemStack stamp = SealStampItem.create(mint);
+        office.useItem(owner, stamp);
+        helper.assertTrue(office.hasSeal() && stamp.isEmpty(), "the seal goes into the office");
+        helper.assertTrue(!MintOfficeBlock.mayBreak(helper.getLevel(), at, stranger), "strangers cannot take it apart");
+        helper.assertTrue(MintOfficeBlock.mayBreak(helper.getLevel(), at, owner), "the city's owner can");
+
+        ItemStack embossed = MintingLogic.result(new ItemStack(ZmItems.MOTIF_STAMP.get()),
+                new ItemStack(ZmItems.BLANKS.get(Denomination.TALER).get())).orElseThrow();
+        embossed.setCount(3);
+        IItemHandler top = office.handler(Direction.UP);
+        IItemHandler bottom = office.handler(Direction.DOWN);
+        IItemHandler side = office.handler(Direction.NORTH);
+        helper.assertTrue(top.insertItem(0, embossed, false).isEmpty(), "work goes in at the top");
+        helper.assertTrue(top.extractItem(0, 64, true).isEmpty() && bottom.insertItem(0, embossed.copy(), true).getCount() == 3,
+                "nothing comes out of the top or goes into the bottom");
+        helper.assertTrue(side.insertItem(0, Currency.circulating(Denomination.DUKAT, 2), false).isEmpty()
+                && registry.treasury(mint.id()).cover() == 2000, "coins through the side become cover");
+        helper.assertTrue(side.insertItem(0, embossed.copy(), false).getCount() == 3, "unsealed coins are no cover");
+        ItemStack raw = MintingLogic.result(new ItemStack(ZmItems.MOTIF_STAMP.get()),
+                new ItemStack(ZmItems.RAW_NOTES.get(NoteValue.TEN).get())).orElseThrow();
+        helper.assertTrue(Currency.legalValue(server, raw) == 0, "a raw note is worth nothing");
+        helper.assertTrue(MintOfficeLogic.process(server, mint, raw, true).isEmpty(), "no note without cover");
+        registry.addCover(mint.id(), NoteValue.TEN.value());
+        ItemStack note = MintOfficeLogic.process(server, mint, raw, false).orElseThrow().get(0);
+        helper.assertTrue(Currency.legalValue(server, note) == NoteValue.TEN.value()
+                && note.get(ZmDataComponents.MOTIF) == raw.get(ZmDataComponents.MOTIF)
+                && registry.treasury(mint.id()).cover() == 2000
+                && registry.treasury(mint.id()).backing() == NoteValue.TEN.value(), "the cover now backs the note");
+        helper.assertTrue(MintOfficeLogic.process(server, mint,
+                NoteItem.sealed(NoteValue.TEN, UUID.randomUUID(), null, 1), false).isEmpty(), "foreign notes are not redeemed");
+        List<ItemStack> back = MintOfficeLogic.process(server, mint, note, false).orElseThrow();
+        helper.assertTrue(back.size() == 1 && Currency.legalValue(server, back.get(0)) == NoteValue.TEN.value()
+                && registry.treasury(mint.id()).backing() == 0, "the note turns back into its coins");
+        helper.assertTrue(MintOfficeLogic.process(server, mint, note, false).isEmpty(), "but only while backing is left");
+
+        helper.setBlock(spot.south(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(com.simibubi.create.content.kinetics.motor.CreativeMotorBlock.FACING, Direction.NORTH));
+        helper.runAfterDelay(150, () -> {
+            ItemStack out = bottom.extractItem(0, 64, false);
+            helper.assertTrue(out.getCount() == 3 && Currency.legalValue(server, out) == 300, "three genuine Taler come out");
+            helper.assertTrue(top.getStackInSlot(0).isEmpty(), "the input is used up");
+
+            office.request(stranger, "withdraw_cover", "1d", 0);
+            helper.assertTrue(registry.treasury(mint.id()).cover() == 2000, "strangers cannot take cover");
+            owner.getInventory().clearContent();
+            office.request(owner, "withdraw_cover", "1d", 0);
+            helper.assertTrue(registry.treasury(mint.id()).cover() == 1000
+                    && owner.getInventory().countItem(ZmItems.COINS.get(Denomination.DUKAT).get()) == 1, "the owner can");
+            office.request(owner, "withdraw_cover", "5d", 0);
+            helper.assertTrue(registry.treasury(mint.id()).cover() == 1000, "never more than there is");
+            helper.setBlock(spot, Blocks.AIR);
+            helper.assertTrue(registry.treasury(mint.id()).cover() == 1000, "cover survives the office");
+            helper.succeed();
+        });
     }
 }

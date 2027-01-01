@@ -77,7 +77,8 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
 
         add(Tab.CASH, button(text("deposit"), 8, ROW_2, 78, 16, () -> send(Action.DEPOSIT, "", 0, "")));
         withdrawAmount = add(Tab.CASH, box(90, ROW_2, 78, 24, "amount_hint"));
-        add(Tab.CASH, button(text("withdraw"), 90, ROW_3, 78, 16, () -> sendAmount(Action.WITHDRAW, "", withdrawAmount, "")));
+        add(Tab.CASH, button(text("withdraw"), 90, ROW_3, 38, 16, () -> sendAmount(Action.WITHDRAW, "", withdrawAmount, "")));
+        add(Tab.CASH, button(text("withdraw_notes"), 130, ROW_3, 38, 16, () -> sendAmount(Action.WITHDRAW_NOTES, "", withdrawAmount, "")));
 
         targetIban = add(Tab.TRANSFER, box(8, ROW_1, 160, 16, "iban_hint"));
         transferAmount = add(Tab.TRANSFER, box(8, ROW_2, 78, 24, "amount_hint"));

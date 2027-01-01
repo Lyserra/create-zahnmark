@@ -3,6 +3,7 @@ package de.lyserra.zahnmark.datagen;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.note.NoteValue;
 import de.lyserra.zahnmark.colony.SealStampRecipe;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import de.lyserra.zahnmark.registry.ZmBlocks;
@@ -81,6 +82,38 @@ final class MaterialRecipes extends RecipeProvider {
                 .define('S', Tags.Items.STRINGS).define('G', ZmTags.commonItem("plates/gold")).define('L', Tags.Items.LEATHERS)
                 .unlockedBy("has_item", has(ZmItems.WALLETS.get(WalletTier.MEDIUM)))
                 .save(out, Zahnmark.id("crafting/large_wallet"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINT_OFFICE)
+                .pattern("BHB").pattern("GCG").pattern("BSB")
+                .define('B', brassSheet).define('H', Items.HOPPER).define('G', Tags.Items.INGOTS_GOLD)
+                .define('C', AllBlocks.BRASS_CASING).define('S', AllBlocks.SHAFT)
+                .unlockedBy("has_item", has(ZmItems.COLONY_CERTIFICATE))
+                .save(out, Zahnmark.id("crafting/mint_office"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.PRINTING_PRESS)
+                .pattern("BPB").pattern("ACA").pattern("ASA")
+                .define('B', brassSheet).define('P', AllBlocks.MECHANICAL_PRESS).define('A', AllItems.ANDESITE_ALLOY)
+                .define('C', AllBlocks.ANDESITE_CASING).define('S', AllBlocks.SHAFT)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/printing_press"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.PRINTING_INK, 4)
+                .requires(Items.INK_SAC).requires(Items.GREEN_DYE).requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_item", has(Items.INK_SAC))
+                .save(out, Zahnmark.id("crafting/printing_ink"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.NOTE_PLATES.get(NoteValue.TEN))
+                .requires(brassSheet).requires(ZmTags.commonItem("nuggets/copper"))
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/note_plate_10"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.NOTE_PLATES.get(NoteValue.FIFTY))
+                .requires(brassSheet).requires(ZmTags.commonItem("nuggets/silver"))
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/note_plate_50"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.NOTE_PLATES.get(NoteValue.HUNDRED))
+                .requires(brassSheet).requires(Tags.Items.NUGGETS_GOLD)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/note_plate_100"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.MINT_LINK)
+                .requires(brassSheet).requires(Items.CHAIN)
+                .unlockedBy("has_item", has(ZmItems.COLONY_CERTIFICATE))
+                .save(out, Zahnmark.id("crafting/mint_link"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

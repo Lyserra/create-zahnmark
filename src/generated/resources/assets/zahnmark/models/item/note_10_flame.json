@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zahnmark:item/note_10",
+    "layer1": "zahnmark:item/note_motif/flame"
+  }
+}

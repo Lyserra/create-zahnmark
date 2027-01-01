@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "zahnmark:security_pulp"
+    }
+  ],
+  "results": [
+    {
+      "id": "zahnmark:security_paper"
+    }
+  ]
+}

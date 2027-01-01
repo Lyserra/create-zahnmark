@@ -4,6 +4,15 @@ import java.util.Random;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.currency.Currency;
+import de.lyserra.zahnmark.mint.MintRegistry;
+import de.lyserra.zahnmark.note.NoteItem;
+import de.lyserra.zahnmark.note.NoteValue;
+import de.lyserra.zahnmark.registry.ZmBlocks;
+import de.lyserra.zahnmark.registry.ZmMenus;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.registry.ZmItems;
 import com.mojang.authlib.GameProfile;
@@ -61,6 +70,46 @@ public final class BankGameTests {
         helper.assertTrue(dukats == 70 && taler == 3 && stueber == 5, "70 dukats, 3 taler, 5 stüber");
         helper.assertTrue(player.getInventory().countItem(ZmItems.COINS.get(Denomination.GROSCHEN).get()) == 0, "no groschen");
         player.getInventory().clearContent();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void notesGoThroughALinkedCounterOnly(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "bankier"));
+        MintRegistry registry = MintRegistry.get(server);
+        MintRegistry.Mint mint = registry.found(owner.getUUID(), "Scheinstadt").orElseThrow();
+        Ledger ledger = Bank.get(server);
+        String iban = ledger.open(owner.getUUID(), "bankier", "Scheine", 3, Bank.random()).account().iban();
+        BlockPos spot = new BlockPos(0, 1, 0);
+        helper.setBlock(spot, ZmBlocks.BANK_COUNTER.get());
+        BankCounterBlockEntity counter = (BankCounterBlockEntity) helper.getBlockEntity(spot);
+        BankMenu menu = new BankMenu(ZmMenus.BANK.get(), 1, owner.getInventory(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(spot)), helper.absolutePos(spot));
+
+        ItemStack notes = NoteItem.sealed(NoteValue.FIFTY, mint.id(), null, 3);
+        menu.deposit().setItem(0, notes);
+        helper.assertTrue(BankActions.deposit(ledger, menu, owner, iban, 0) == Result.NOTHING_TO_DEPOSIT
+                && menu.deposit().getItem(0).getCount() == 3, "an unlinked counter takes no notes");
+        helper.assertTrue(BankActions.withdrawNotes(ledger, menu, owner, iban, NoteValue.TEN.value(), 0) == Result.NOT_LINKED,
+                "and hands none out");
+
+        counter.link(mint.id());
+        menu.deposit().setItem(1, NoteItem.sealed(NoteValue.TEN, UUID.randomUUID(), null, 1));
+        helper.assertTrue(BankActions.deposit(ledger, menu, owner, iban, 0).ok(), "a linked counter takes notes");
+        helper.assertTrue(ledger.find(iban).orElseThrow().balance() == 3 * NoteValue.FIFTY.value()
+                && menu.deposit().getItem(1).getCount() == 1, "their value is credited, forged notes stay out");
+        helper.assertTrue(BankActions.withdrawNotes(ledger, menu, owner, iban, NoteValue.TEN.value(), 0) == Result.NO_NOTES,
+                "only notes in stock can be paid out");
+        owner.getInventory().clearContent();
+        helper.assertTrue(BankActions.withdrawNotes(ledger, menu, owner, iban, 2 * NoteValue.FIFTY.value(), 0).ok(),
+                "stocked notes can be withdrawn");
+        ItemStack paid = owner.getInventory().getItem(0);
+        helper.assertTrue(paid.getCount() == 2 && Currency.legalValue(server, paid) == 2 * NoteValue.FIFTY.value()
+                && ledger.find(iban).orElseThrow().balance() == NoteValue.FIFTY.value(), "two genuine notes, account debited");
+        helper.assertTrue(BankActions.withdrawNotes(ledger, menu, owner, iban, 2 * NoteValue.FIFTY.value(), 0) == Result.NO_NOTES
+                && ledger.find(iban).orElseThrow().balance() == NoteValue.FIFTY.value(), "never more notes than were paid in");
         helper.succeed();
     }
 }

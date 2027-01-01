@@ -26,6 +26,12 @@ public final class ZmDataComponents {
     public static final Supplier<DataComponentType<Seal>> SEAL = COMPONENTS.registerComponentType("seal",
             b -> b.persistent(Seal.CODEC).networkSynchronized(Seal.STREAM_CODEC));
 
+    public static final Supplier<DataComponentType<UUID>> NOTE_SEAL = COMPONENTS.registerComponentType("note_seal",
+            b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<UUID>> LINK = COMPONENTS.registerComponentType("link",
+            b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
+
     public static final Supplier<DataComponentType<UUID>> WALLET_ID = COMPONENTS.registerComponentType("wallet_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 

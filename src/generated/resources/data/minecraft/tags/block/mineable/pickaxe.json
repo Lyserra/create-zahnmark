@@ -7,6 +7,8 @@
     "zahnmark:bank_counter",
     "zahnmark:cash_register",
     "zahnmark:money_counter",
+    "zahnmark:mint_office",
+    "zahnmark:printing_press",
     "zahnmark:small_safe",
     "zahnmark:safe",
     "zahnmark:large_safe"

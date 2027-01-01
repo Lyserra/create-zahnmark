@@ -27,6 +27,6 @@ public class SealStampItem extends Item {
         tooltip.add(seal == null
                 ? Component.translatable("zahnmark.seal_stamp.blank").withStyle(ChatFormatting.RED)
                 : Component.translatable("zahnmark.seal_stamp.city", seal.city()).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("zahnmark.stamp.deployer").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("zahnmark.seal_stamp.office").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "zahnmark:item/note_100_sword",
+      "predicate": {
+        "zahnmark:motif": 0.0625
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_pickaxe",
+      "predicate": {
+        "zahnmark:motif": 0.125
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_cogwheel",
+      "predicate": {
+        "zahnmark:motif": 0.1875
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_crown",
+      "predicate": {
+        "zahnmark:motif": 0.25
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_tree",
+      "predicate": {
+        "zahnmark:motif": 0.3125
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_star",
+      "predicate": {
+        "zahnmark:motif": 0.375
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_sun",
+      "predicate": {
+        "zahnmark:motif": 0.4375
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_moon",
+      "predicate": {
+        "zahnmark:motif": 0.5
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_anchor",
+      "predicate": {
+        "zahnmark:motif": 0.5625
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_heart",
+      "predicate": {
+        "zahnmark:motif": 0.625
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_shield",
+      "predicate": {
+        "zahnmark:motif": 0.6875
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_key",
+      "predicate": {
+        "zahnmark:motif": 0.75
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_wheat",
+      "predicate": {
+        "zahnmark:motif": 0.8125
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_fish",
+      "predicate": {
+        "zahnmark:motif": 0.875
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_tower",
+      "predicate": {
+        "zahnmark:motif": 0.9375
+      }
+    },
+    {
+      "model": "zahnmark:item/note_100_flame",
+      "predicate": {
+        "zahnmark:motif": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "zahnmark:item/note_100"
+  }
+}

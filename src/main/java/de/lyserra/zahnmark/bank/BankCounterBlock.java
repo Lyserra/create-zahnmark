@@ -1,6 +1,9 @@
 package de.lyserra.zahnmark.bank;
 
+import com.simibubi.create.foundation.block.IBE;
 import de.lyserra.zahnmark.block.FacingBlock;
+import de.lyserra.zahnmark.registry.ZmBlockEntities;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import de.lyserra.zahnmark.registry.ZmMenus;
 import net.minecraft.core.BlockPos;
@@ -14,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class BankCounterBlock extends FacingBlock {
+public class BankCounterBlock extends FacingBlock implements IBE<BankCounterBlockEntity> {
     public BankCounterBlock(Properties properties) {
         super(properties);
     }
@@ -24,10 +27,20 @@ public class BankCounterBlock extends FacingBlock {
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) ->
-                    new BankMenu(ZmMenus.BANK.get(), id, inventory, ContainerLevelAccess.create(level, pos)),
+                    new BankMenu(ZmMenus.BANK.get(), id, inventory, ContainerLevelAccess.create(level, pos), pos),
                     Component.translatable(getDescriptionId())));
             BankActions.sync(serverPlayer, null);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public Class<BankCounterBlockEntity> getBlockEntityClass() {
+        return BankCounterBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends BankCounterBlockEntity> getBlockEntityType() {
+        return ZmBlockEntities.BANK_COUNTER.get();
     }
 }

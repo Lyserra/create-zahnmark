@@ -1,0 +1,39 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "zahnmark:block/pneumatic_tube",
+    "tube": "zahnmark:block/pneumatic_tube",
+    "opening": "zahnmark:block/pneumatic_tube_opening"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#opening"
+        },
+        "east": {
+          "texture": "#tube"
+        },
+        "west": {
+          "texture": "#tube"
+        },
+        "up": {
+          "texture": "#tube"
+        },
+        "down": {
+          "texture": "#tube"
+        }
+      }
+    }
+  ]
+}

@@ -42,6 +42,7 @@ public final class Zahnmark {
         modEventBus.addListener(ZmDatagen::gatherData);
         modEventBus.addListener(ZmNetwork::register);
         modEventBus.addListener(ColonyMints::subscribe);
+        modEventBus.addListener(ZmBlockEntities::registerCapabilities);
         ZmRecipes.register(modEventBus);
         NeoForge.EVENT_BUS.register(WalletEvents.class);
         NeoForge.EVENT_BUS.register(MintingEvents.class);

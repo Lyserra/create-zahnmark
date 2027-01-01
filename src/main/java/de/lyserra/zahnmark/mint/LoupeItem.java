@@ -29,7 +29,7 @@ public class LoupeItem extends Item {
         if (server == null) {
             return InteractionResultHolder.success(loupe);
         }
-        if (!(target.getItem() instanceof CoinItem)) {
+        if (!Currency.isMoney(target)) {
             player.displayClientMessage(Component.translatable("zahnmark.loupe.no_coin"), true);
             return InteractionResultHolder.fail(loupe);
         }
@@ -50,8 +50,7 @@ public class LoupeItem extends Item {
     }
 
     private static String cityOf(MinecraftServer server, ItemStack coin) {
-        Minting minting = coin.get(ZmDataComponents.MINTING);
-        return minting == null ? "?" : minting.seal()
+        return Currency.seal(coin)
                 .flatMap(id -> MintRegistry.get(server).byId(id))
                 .map(MintRegistry.Mint::city)
                 .orElse("?");

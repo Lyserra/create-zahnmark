@@ -11,6 +11,9 @@ import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.colony.ColonyCertificateItem;
 import de.lyserra.zahnmark.mint.LoupeItem;
+import de.lyserra.zahnmark.mint.office.MintLinkItem;
+import de.lyserra.zahnmark.note.NoteItem;
+import de.lyserra.zahnmark.note.NoteValue;
 import de.lyserra.zahnmark.mint.MotifStampItem;
 import de.lyserra.zahnmark.mint.SealStampItem;
 import de.lyserra.zahnmark.wallet.WalletItem;
@@ -52,6 +55,44 @@ public final class ZmItems {
             .properties(p -> p.stacksTo(1))
             .register();
     public static final ItemEntry<LoupeItem> LOUPE = tool("loupe", LoupeItem::new);
+
+    public static final ItemEntry<Item> SECURITY_PULP = simple("security_pulp");
+    public static final ItemEntry<Item> SECURITY_PAPER = simple("security_paper");
+    public static final ItemEntry<Item> PRINTING_INK = simple("printing_ink");
+    public static final ItemEntry<MintLinkItem> MINT_LINK = Zahnmark.REGISTRATE.item("mint_link", MintLinkItem::new)
+            .properties(p -> p.stacksTo(1)).lang("Office Key").register();
+    public static final Map<NoteValue, ItemEntry<Item>> NOTE_PLATES = new EnumMap<>(NoteValue.class);
+    public static final Map<NoteValue, ItemEntry<NoteItem>> RAW_NOTES = new EnumMap<>(NoteValue.class);
+    public static final Map<NoteValue, ItemEntry<NoteItem>> NOTES = new EnumMap<>(NoteValue.class);
+
+    static {
+        for (NoteValue value : NoteValue.values()) {
+            NOTE_PLATES.put(value, Zahnmark.REGISTRATE.item("note_plate_" + value.suffix(), Item::new)
+                    .properties(p -> p.stacksTo(1)).lang("Printing Plate (" + value.suffix() + " Dukat)").register());
+            RAW_NOTES.put(value, note("raw_note_" + value.suffix(), "Raw Note (" + value.suffix() + " Dukat)", value, false));
+            NOTES.put(value, note("note_" + value.suffix(), value.suffix() + " Dukat Note", value, true));
+        }
+    }
+
+    private static ItemEntry<Item> simple(String name) {
+        return Zahnmark.REGISTRATE.item(name, Item::new).register();
+    }
+
+    private static ItemEntry<NoteItem> note(String name, String english, NoteValue value, boolean sealed) {
+        return Zahnmark.REGISTRATE.item(name, p -> new NoteItem(value, sealed, p))
+                .lang(english)
+                .model((ctx, prov) -> {
+                    ItemModelBuilder base = prov.generated(ctx, prov.modLoc("item/" + ctx.getName()));
+                    for (Motif motif : Motif.values()) {
+                        ModelFile variant = prov.withExistingParent(
+                                        "item/" + ctx.getName() + "_" + motif.getSerializedName(), "item/generated")
+                                .texture("layer0", prov.modLoc("item/" + ctx.getName()))
+                                .texture("layer1", prov.modLoc("item/note_motif/" + motif.getSerializedName()));
+                        base.override().predicate(Zahnmark.id("motif"), motif.modelIndex()).model(variant).end();
+                    }
+                })
+                .register();
+    }
 
     public static final Map<WalletTier, ItemEntry<WalletItem>> WALLETS = new EnumMap<>(WalletTier.class);
 

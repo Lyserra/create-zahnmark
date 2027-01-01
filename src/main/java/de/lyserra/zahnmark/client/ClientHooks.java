@@ -1,7 +1,9 @@
 package de.lyserra.zahnmark.client;
 
 import de.lyserra.zahnmark.network.RegisterStatePayload;
+import de.lyserra.zahnmark.network.DeviceViewPayload;
 import de.lyserra.zahnmark.network.InvoiceViewPayload;
+import net.minecraft.client.gui.screens.Screen;
 import de.lyserra.zahnmark.network.SafePromptPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -35,5 +37,28 @@ public final class ClientHooks {
         } else if (state.open()) {
             minecraft.setScreen(new RegisterScreen(state));
         }
+    }
+
+    public static void deviceView(DeviceViewPayload view) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof DeviceScreen screen && screen.pos().equals(view.pos())
+                && screen.getClass() == screenClass(view.screen())) {
+            screen.update(view.data());
+            return;
+        }
+        Screen screen = switch (view.screen()) {
+            case "mint_office" -> new MintOfficeScreen(view);
+            default -> null;
+        };
+        if (screen != null) {
+            minecraft.setScreen(screen);
+        }
+    }
+
+    private static Class<?> screenClass(String key) {
+        return switch (key) {
+            case "mint_office" -> MintOfficeScreen.class;
+            default -> null;
+        };
     }
 }

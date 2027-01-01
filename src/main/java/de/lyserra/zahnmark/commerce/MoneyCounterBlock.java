@@ -35,7 +35,7 @@ public class MoneyCounterBlock extends FacingBlock {
         if (stack.getItem() instanceof WalletItem) {
             return new Count(WalletItem.balance(stack), 0);
         }
-        if (stack.getItem() instanceof CoinItem) {
+        if (Currency.isMoney(stack)) {
             long value = Currency.legalValue(player.server, stack);
             return new Count(value, value > 0 ? 0 : stack.getCount());
         }
@@ -51,7 +51,7 @@ public class MoneyCounterBlock extends FacingBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof CoinItem) && !(stack.getItem() instanceof WalletItem)) {
+        if (!Currency.isMoney(stack) && !(stack.getItem() instanceof WalletItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer serverPlayer) {

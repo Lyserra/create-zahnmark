@@ -20,6 +20,8 @@ public final class ZmNetwork {
         registrar.playToClient(InvoiceViewPayload.TYPE, InvoiceViewPayload.STREAM_CODEC, InvoiceViewPayload::handle);
         registrar.playToServer(SafeCodePayload.TYPE, SafeCodePayload.STREAM_CODEC, SafeCodePayload::handle);
         registrar.playToClient(SafePromptPayload.TYPE, SafePromptPayload.STREAM_CODEC, SafePromptPayload::handle);
+        registrar.playToServer(DeviceRequestPayload.TYPE, DeviceRequestPayload.STREAM_CODEC, DeviceRequestPayload::handle);
+        registrar.playToClient(DeviceViewPayload.TYPE, DeviceViewPayload.STREAM_CODEC, DeviceViewPayload::handle);
         registrar.playToServer(OpenWalletPayload.TYPE, OpenWalletPayload.STREAM_CODEC, OpenWalletPayload::handle);
     }
 }

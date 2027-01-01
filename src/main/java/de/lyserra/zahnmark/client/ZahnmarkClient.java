@@ -3,6 +3,7 @@ package de.lyserra.zahnmark.client;
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Minting;
+import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmItems;
 import de.lyserra.zahnmark.network.OpenWalletPayload;
@@ -45,6 +46,11 @@ public final class ZahnmarkClient {
             });
             ItemProperties.register(coin.get(), STACK_PROPERTY, (stack, level, entity, seed) ->
                     CoinItem.StackLook.of(stack.getCount()).modelIndex());
+            java.util.stream.Stream.concat(ZmItems.NOTES.values().stream(), ZmItems.RAW_NOTES.values().stream())
+                    .forEach(note -> ItemProperties.register(note.get(), MOTIF_PROPERTY, (stack, level, entity, seed) -> {
+                        Motif motif = stack.get(ZmDataComponents.MOTIF);
+                        return motif == null ? 0f : motif.modelIndex();
+                    }));
         }));
     }
 }

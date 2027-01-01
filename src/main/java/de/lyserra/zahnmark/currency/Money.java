@@ -14,6 +14,9 @@ public final class Money {
     private static final Denomination[] DESCENDING = {
             Denomination.DUKAT, Denomination.TALER, Denomination.GROSCHEN, Denomination.STUEBER};
 
+    /** Upper bound for a single payout in coins, so one request cannot flood an inventory. */
+    public static final long MAX_PAYOUT = 6_400_000;
+
     private Money() {
     }
 

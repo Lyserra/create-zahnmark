@@ -2,6 +2,7 @@ package de.lyserra.zahnmark.safe;
 
 import de.lyserra.zahnmark.bank.Bank;
 import de.lyserra.zahnmark.bank.Throttle;
+import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
 import de.lyserra.zahnmark.network.SafeCodePayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,8 +43,11 @@ public final class SafeActions {
     /** Covers creative-mode breaking, which ignores the block's own mining speed. */
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (event.getState().getBlock() instanceof SafeBlock
-                && !SafeBlock.mayBreak(event.getLevel(), event.getPos(), event.getPlayer())) {
+        boolean refused = event.getState().getBlock() instanceof SafeBlock
+                ? !SafeBlock.mayBreak(event.getLevel(), event.getPos(), event.getPlayer())
+                : event.getState().getBlock() instanceof MintOfficeBlock
+                && !MintOfficeBlock.mayBreak(event.getLevel(), event.getPos(), event.getPlayer());
+        if (refused) {
             event.setCanceled(true);
         }
     }

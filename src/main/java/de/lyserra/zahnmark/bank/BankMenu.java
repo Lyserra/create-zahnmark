@@ -1,6 +1,9 @@
 package de.lyserra.zahnmark.bank;
 
-import de.lyserra.zahnmark.currency.CoinItem;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,21 +23,23 @@ public class BankMenu extends AbstractContainerMenu {
 
     private final Container deposit = new SimpleContainer(DEPOSIT_SLOTS);
     private final ContainerLevelAccess access;
+    private final BlockPos pos;
     private boolean depositVisible = true;
 
     public static BankMenu client(MenuType<?> type, int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        return new BankMenu(type, id, inventory, ContainerLevelAccess.NULL);
+        return new BankMenu(type, id, inventory, ContainerLevelAccess.NULL, BlockPos.ZERO);
     }
 
-    public BankMenu(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access) {
+    public BankMenu(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access, BlockPos pos) {
         super(type, id);
         this.access = access;
+        this.pos = pos;
         MinecraftServer server = inventory.player.getServer();
         for (int slot = 0; slot < DEPOSIT_SLOTS; slot++) {
             addSlot(new Slot(deposit, slot, 8 + slot * 18, 50) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof CoinItem
+                    return Currency.isMoney(stack)
                             && (server == null || Currency.authenticity(server, stack).legalTender());
                 }
 
@@ -52,6 +57,11 @@ public class BankMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 198));
         }
+    }
+
+    /** The mint office this counter works for, looked up fresh so a new link applies at once. */
+    public Optional<UUID> mint(Level level) {
+        return level.getBlockEntity(pos) instanceof BankCounterBlockEntity counter ? counter.mint() : Optional.empty();
     }
 
     public Container deposit() {

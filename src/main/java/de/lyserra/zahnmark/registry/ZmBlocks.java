@@ -1,6 +1,10 @@
 package de.lyserra.zahnmark.registry;
 
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
+import de.lyserra.zahnmark.note.PrintingPressBlock;
+import net.minecraft.tags.TagKey;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
 import de.lyserra.zahnmark.bank.BankCounterBlock;
@@ -37,6 +41,13 @@ public final class ZmBlocks {
                     .tag(BlockTags.BEACON_BASE_BLOCKS)
                     .register();
 
+    /** Nothing but the rightful player moves or breaks these: not withers, dragons, contraptions or drills. */
+    @SuppressWarnings("unchecked")
+    private static final TagKey<Block>[] PROTECTED = new TagKey[] {
+            BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE,
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")),
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_breakable"))};
+
     public static final BlockEntry<BankCounterBlock> BANK_COUNTER = REGISTRATE
             .block("bank_counter", BankCounterBlock::new)
             .initialProperties(SharedProperties::wooden)
@@ -66,6 +77,29 @@ public final class ZmBlocks {
             .simpleItem()
             .register();
 
+    public static final BlockEntry<MintOfficeBlock> MINT_OFFICE = REGISTRATE
+            .block("mint_office", MintOfficeBlock::new)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .properties(p -> p.strength(-1, 3_600_000).pushReaction(PushReaction.BLOCK).noOcclusion())
+            .transform(TagGen.pickaxeOnly())
+            .tag(PROTECTED)
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+            .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<PrintingPressBlock> PRINTING_PRESS = REGISTRATE
+            .block("printing_press", PrintingPressBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+            .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
+            .simpleItem()
+            .register();
+
     public static final Map<SafeTier, BlockEntry<SafeBlock>> SAFES = new EnumMap<>(SafeTier.class);
 
     static {
@@ -74,9 +108,7 @@ public final class ZmBlocks {
                     .initialProperties(SharedProperties::netheriteMetal)
                     .properties(p -> p.strength(-1, 3_600_000).pushReaction(PushReaction.BLOCK).noOcclusion())
                     .transform(TagGen.pickaxeOnly())
-                    .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE,
-                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")),
-                            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_breakable")))
+                    .tag(PROTECTED)
                     .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
                             prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
                     .simpleItem()
