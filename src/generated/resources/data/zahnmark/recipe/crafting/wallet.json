@@ -8,14 +8,14 @@
     "L": {
       "tag": "c:leathers"
     },
-    "W": {
-      "item": "zahnmark:small_wallet"
+    "S": {
+      "tag": "c:strings"
     }
   },
   "pattern": [
-    " B ",
-    "LWL",
-    " L "
+    " S ",
+    "LBL",
+    "LLL"
   ],
   "result": {
     "count": 1,

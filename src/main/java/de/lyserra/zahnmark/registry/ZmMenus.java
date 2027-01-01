@@ -2,6 +2,8 @@ package de.lyserra.zahnmark.registry;
 
 import com.tterrag.registrate.util.entry.MenuEntry;
 import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.bank.BankMenu;
+import de.lyserra.zahnmark.client.BankScreen;
 import de.lyserra.zahnmark.client.MintingPressScreen;
 import de.lyserra.zahnmark.client.WalletScreen;
 import de.lyserra.zahnmark.mint.press.MintingPressMenu;
@@ -14,6 +16,10 @@ public final class ZmMenus {
 
     public static final MenuEntry<WalletMenu> WALLET = Zahnmark.REGISTRATE
             .menu("wallet", WalletMenu::client, () -> WalletScreen::new)
+            .register();
+
+    public static final MenuEntry<BankMenu> BANK = Zahnmark.REGISTRATE
+            .menu("bank", BankMenu::client, () -> BankScreen::new)
             .register();
 
     private ZmMenus() {

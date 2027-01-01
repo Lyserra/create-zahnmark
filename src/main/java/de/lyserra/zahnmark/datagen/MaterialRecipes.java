@@ -16,7 +16,9 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
@@ -66,16 +68,24 @@ final class MaterialRecipes extends RecipeProvider {
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/small_wallet"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.WALLETS.get(WalletTier.MEDIUM))
-                .pattern(" B ").pattern("LWL").pattern(" L ")
-                .define('B', brassSheet).define('L', Tags.Items.LEATHERS).define('W', ZmItems.WALLETS.get(WalletTier.SMALL))
+                .pattern(" S ").pattern("LBL").pattern("LLL")
+                .define('S', Tags.Items.STRINGS).define('B', brassSheet).define('L', Tags.Items.LEATHERS)
                 .unlockedBy("has_item", has(ZmItems.WALLETS.get(WalletTier.SMALL)))
                 .save(out, Zahnmark.id("crafting/wallet"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.WALLETS.get(WalletTier.LARGE))
-                .pattern(" G ").pattern("LWL").pattern(" L ")
-                .define('G', ZmTags.commonItem("plates/gold")).define('L', Tags.Items.LEATHERS)
-                .define('W', ZmItems.WALLETS.get(WalletTier.MEDIUM))
+                .pattern("LSL").pattern("LGL").pattern("LLL")
+                .define('S', Tags.Items.STRINGS).define('G', ZmTags.commonItem("plates/gold")).define('L', Tags.Items.LEATHERS)
                 .unlockedBy("has_item", has(ZmItems.WALLETS.get(WalletTier.MEDIUM)))
                 .save(out, Zahnmark.id("crafting/large_wallet"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
+                .pattern("BBB").pattern("PCP").pattern("PPP")
+                .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/bank_counter"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.BLANK_CARD)
+                .requires(Items.PAPER).requires(brassSheet)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/blank_card"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
                 .pattern("BBB").pattern("CPC").pattern("ASA")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)

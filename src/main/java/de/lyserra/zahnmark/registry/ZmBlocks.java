@@ -4,6 +4,7 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
+import de.lyserra.zahnmark.bank.BankCounterBlock;
 import de.lyserra.zahnmark.mint.press.MintingPressBlock;
 import net.minecraft.world.level.material.MapColor;
 import com.tterrag.registrate.builders.BlockBuilder;
@@ -39,6 +40,17 @@ public final class ZmBlocks {
                     prov.modLoc("block/minting_press_bottom"),
                     prov.modLoc("block/minting_press_top"))))
             .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<BankCounterBlock> BANK_COUNTER = REGISTRATE
+            .block("bank_counter", BankCounterBlock::new)
+            .initialProperties(SharedProperties::wooden)
+            .transform(TagGen.axeOrPickaxe())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
+                    prov.modLoc("block/bank_counter_side"),
+                    prov.modLoc("block/bank_counter_bottom"),
+                    prov.modLoc("block/bank_counter_top"))))
             .simpleItem()
             .register();
 

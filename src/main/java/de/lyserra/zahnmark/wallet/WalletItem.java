@@ -38,6 +38,12 @@ public class WalletItem extends Item {
         return sum;
     }
 
+    /** Keeps wallets out of bundles and shulker boxes, where the death drop would miss them. */
+    @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

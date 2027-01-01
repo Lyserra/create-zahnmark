@@ -16,14 +16,18 @@ public final class Bank extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String NAME = "zahnmark_bank";
 
-    private final Ledger ledger = new Ledger(ZmConfig.HISTORY_SIZE::get, this::setDirty);
+    private final Ledger ledger = new Ledger(() -> ZmConfig.HISTORY_SIZE.get(), this::setDirty);
+
+    Ledger ledger() {
+        return ledger;
+    }
 
     public static Ledger get(MinecraftServer server) {
         return server.overworld().getDataStorage()
                 .computeIfAbsent(new Factory<>(Bank::new, Bank::load), NAME).ledger;
     }
 
-    private static Bank load(CompoundTag tag, HolderLookup.Provider registries) {
+    static Bank load(CompoundTag tag, HolderLookup.Provider registries) {
         Bank bank = new Bank();
         for (Tag raw : tag.getList("accounts", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) raw;

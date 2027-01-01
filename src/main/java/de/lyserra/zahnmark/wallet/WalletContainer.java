@@ -20,7 +20,7 @@ public final class WalletContainer extends SimpleContainer {
         NonNullList<ItemStack> stored = NonNullList.withSize(size, ItemStack.EMPTY);
         wallet.get().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(stored);
         for (int slot = 0; slot < size; slot++) {
-            super.setItem(slot, stored.get(slot));
+            getItems().set(slot, stored.get(slot));
         }
     }
 
@@ -30,7 +30,7 @@ public final class WalletContainer extends SimpleContainer {
     }
 
     /** Coins lose motif and seal when they enter a wallet, so equal coins stack. */
-    private static ItemStack circulating(ItemStack stack) {
+    static ItemStack circulating(ItemStack stack) {
         if (!stack.has(ZmDataComponents.MINTING)) {
             return stack;
         }

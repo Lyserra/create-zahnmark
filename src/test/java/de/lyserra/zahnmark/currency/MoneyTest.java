@@ -38,4 +38,15 @@ class MoneyTest {
         assertEquals("0 S", Money.format(0));
         assertEquals("-1 G", Money.format(-10));
     }
+
+    @Test
+    void parseAcceptsPlainAndCoinAmounts() {
+        assertEquals(250, Money.parse("250").orElseThrow());
+        assertEquals(2354, Money.parse(" 2d 3T5g 4 s ").orElseThrow());
+        assertEquals(2307, Money.parse(Money.format(2307)).orElseThrow());
+        assertEquals(true, Money.parse("").isEmpty());
+        assertEquals(true, Money.parse("-5").isEmpty());
+        assertEquals(true, Money.parse("5x").isEmpty());
+        assertEquals(true, Money.parse("999999999999999999d").isEmpty());
+    }
 }

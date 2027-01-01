@@ -128,9 +128,12 @@ public class WalletMenu extends AbstractContainerMenu {
         if (!slot.hasItem() || !slot.mayPickup(player) || !validity.test(player)) {
             return ItemStack.EMPTY;
         }
+        int walletSlots = rows * 9;
+        if (index >= walletSlots && slot.getItem().has(ZmDataComponents.MINTING) && slots.get(0).mayPlace(slot.getItem())) {
+            slot.set(WalletContainer.circulating(slot.getItem()));
+        }
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        int walletSlots = rows * 9;
         if (index < walletSlots) {
             if (!moveItemStackTo(stack, walletSlots, slots.size(), true)) {
                 return ItemStack.EMPTY;

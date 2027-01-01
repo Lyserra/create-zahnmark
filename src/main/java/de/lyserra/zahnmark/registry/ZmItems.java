@@ -2,6 +2,7 @@ package de.lyserra.zahnmark.registry;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
+import de.lyserra.zahnmark.bank.BankCardItem;
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
@@ -54,6 +55,9 @@ public final class ZmItems {
                     .register());
         }
     }
+
+    public static final ItemEntry<Item> BLANK_CARD = Zahnmark.REGISTRATE.item("blank_card", Item::new).register();
+    public static final ItemEntry<BankCardItem> BANK_CARD = tool("bank_card", BankCardItem::new);
 
     private ZmItems() {
     }

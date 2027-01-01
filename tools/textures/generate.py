@@ -285,12 +285,12 @@ def machine_face(kind):
     return img
 
 
-def press_gui():
+def panel(height, slots, inventory_y, extras=()):
     img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     px = img.load()
-    for y in range(166):
+    for y in range(height):
         for x in range(176):
-            edge = min(x, y, 175 - x, 165 - y)
+            edge = min(x, y, 175 - x, height - 1 - y)
             lit = x == edge or y == edge
             px[x, y] = (0, 0, 0, 255) if edge == 0 else (255, 255, 255, 255) if edge < 3 and lit else \
                 (85, 85, 85, 255) if edge < 3 else (198, 198, 198, 255)
@@ -301,20 +301,73 @@ def press_gui():
                 px[sx + x - 1, sy + y - 1] = (55, 55, 55, 255) if x == 0 or y == 0 else \
                     (255, 255, 255, 255) if x == 17 or y == 17 else (139, 139, 139, 255)
 
-    for sx, sy in ((80, 17), (44, 44), (116, 44)):
+    for sx, sy in slots:
         slot(sx, sy)
     for row in range(3):
         for col in range(9):
-            slot(8 + col * 18, 84 + row * 18)
+            slot(8 + col * 18, inventory_y + row * 18)
     for col in range(9):
-        slot(8 + col * 18, 142)
+        slot(8 + col * 18, inventory_y + 58)
+    for extra in extras:
+        extra(px, slot)
+    return img
+
+
+def press_arrows(px, slot):
     for origin, colour in (((76, 44), (139, 139, 139, 255)), ((176, 0), (255, 255, 255, 255))):
         for x in range(24):
             for y in range(17):
-                shaft = x < 15 and 6 <= y <= 10
-                head = x >= 15 and abs(y - 8) <= 23 - x
-                if shaft or head:
+                if (x < 15 and 6 <= y <= 10) or (x >= 15 and abs(y - 8) <= 23 - x):
                     px[origin[0] + x, origin[1] + y] = colour
+
+
+def press_gui():
+    return panel(166, ((80, 17), (44, 44), (116, 44)), 84, (press_arrows,))
+
+
+def counter_face(kind):
+    rnd = random.Random("counter" + kind)
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            plank = 2 + (1 if (y // 4 + x // 8) % 2 else 0) - (1 if y % 4 == 3 else 0)
+            px[x, y] = rgb(WOOD[max(0, min(4, plank + (1 if rnd.random() < 0.12 else 0)))])
+    if kind == "side":
+        for x in range(16):
+            for y, shade in ((0, 6), (1, 5), (2, 3), (3, 1)):
+                px[x, y] = rgb(BRASS[shade])
+        for y in range(6, 12):
+            for x in range(4, 12):
+                edge = x in (4, 11) or y in (6, 11)
+                px[x, y] = rgb(BRASS[2]) if edge else rgb(IRON[1 if (x + y) % 2 else 0])
+    elif kind == "top":
+        for y in range(16):
+            for x in range(16):
+                edge = min(x, y, 15 - x, 15 - y)
+                if edge < 2:
+                    px[x, y] = rgb(BRASS[(5 if x == edge or y == edge else 2) if edge == 0 else 4])
+        for x in range(5, 11):
+            px[x, 7] = rgb(IRON[0])
+            px[x, 8] = rgb(BRASS[6])
+    return img
+
+
+def card(ramp, chip):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(4, 12):
+        for x in range(2, 14):
+            corner = (x in (2, 13)) and (y in (4, 11))
+            if corner:
+                continue
+            edge = x in (2, 13) or y in (4, 11)
+            shade = (2 if x + y < 15 else 0) if edge else (6 if y == 5 else 4 if y < 9 else 3)
+            img.putpixel((x, y), rgb(ramp[shade]))
+    if chip:
+        for x in range(2, 14):
+            img.putpixel((x, 6), rgb(IRON[0]))
+        for x, y in ((4, 8), (5, 8), (4, 9), (5, 9)):
+            img.putpixel((x, y), rgb(GOLD[5 if y == 8 else 3]))
     return img
 
 
@@ -437,6 +490,12 @@ def build():
         "block/minting_press_top": machine_face("top"),
         "block/minting_press_bottom": machine_face("bottom"),
         "gui/minting_press": press_gui(),
+        "gui/bank": panel(222, (), 140, (lambda px, slot: slot(177, 1),)),
+        "block/bank_counter_side": counter_face("side"),
+        "block/bank_counter_top": counter_face("top"),
+        "block/bank_counter_bottom": counter_face("bottom"),
+        "item/blank_card": card(IRON, False),
+        "item/bank_card": card(BRASS, True),
         **{f"item/{name}": template(COIN, ramp) for name, ramp in COINS.items()},
         **{f"item/{name}_blank": template(BLANK, ramp) for name, ramp in COINS.items()},
         **{f"item/{name}_stack": coin_stack(ramp, [(3, 10, 3, 3)]) for name, ramp in COINS.items()},
