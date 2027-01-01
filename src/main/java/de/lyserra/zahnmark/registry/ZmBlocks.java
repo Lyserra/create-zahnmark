@@ -5,6 +5,10 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import de.lyserra.zahnmark.mint.office.MintOfficeBlock;
 import de.lyserra.zahnmark.note.PrintingPressBlock;
 import de.lyserra.zahnmark.post.PostBlock;
+import de.lyserra.zahnmark.tube.PneumaticTubeBlock;
+import de.lyserra.zahnmark.tube.TubeStationBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.PipeBlock;
 import de.lyserra.zahnmark.slot.CoinSlotBlock;
 import net.minecraft.tags.TagKey;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -125,6 +129,37 @@ public final class ZmBlocks {
                 .simpleItem()
                 .register();
     }
+
+    public static final BlockEntry<PneumaticTubeBlock> PNEUMATIC_TUBE = REGISTRATE
+            .block("pneumatic_tube", PneumaticTubeBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> {
+                var builder = prov.getMultipartBuilder(ctx.get());
+                builder.part().modelFile(prov.models().getExistingFile(prov.modLoc("block/pneumatic_tube_core"))).addModel().end();
+                var arm = prov.models().getExistingFile(prov.modLoc("block/pneumatic_tube_arm"));
+                for (Direction direction : Direction.values()) {
+                    int x = direction == Direction.UP ? 270 : direction == Direction.DOWN ? 90 : 0;
+                    int y = direction.getAxis().isVertical() ? 0 : ((int) direction.toYRot() + 180) % 360;
+                    builder.part().modelFile(arm).rotationX(x).rotationY(y).addModel()
+                            .condition(PipeBlock.PROPERTY_BY_DIRECTION.get(direction), true).end();
+                }
+            })
+            .item()
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/pneumatic_tube_core")))
+            .build()
+            .register();
+
+    public static final BlockEntry<TubeStationBlock> TUBE_STATION = REGISTRATE
+            .block("tube_station", TubeStationBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
+            .transform(TagGen.pickaxeOnly())
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+            .simpleItem()
+            .register();
 
     public static final Map<SafeTier, BlockEntry<SafeBlock>> SAFES = new EnumMap<>(SafeTier.class);
 

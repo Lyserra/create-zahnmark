@@ -12,6 +12,8 @@
     "zahnmark:coin_slot",
     "zahnmark:mailbox",
     "zahnmark:post_office",
+    "zahnmark:pneumatic_tube",
+    "zahnmark:tube_station",
     "zahnmark:small_safe",
     "zahnmark:safe",
     "zahnmark:large_safe"

@@ -161,6 +161,17 @@ final class MaterialRecipes extends RecipeProvider {
                 .define('P', net.minecraft.tags.ItemTags.PLANKS)
                 .unlockedBy("has_item", has(Items.PAPER))
                 .save(out, Zahnmark.id("crafting/post_office"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.PNEUMATIC_TUBE, 8)
+                .pattern("BGB")
+                .define('B', brassSheet).define('G', Tags.Items.GLASS_BLOCKS)
+                .unlockedBy("has_item", has(ZmTags.COINS))
+                .save(out, Zahnmark.id("crafting/pneumatic_tube"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.TUBE_STATION)
+                .pattern(" T ").pattern("BCB").pattern(" P ")
+                .define('T', ZmBlocks.PNEUMATIC_TUBE).define('B', brassSheet).define('C', AllBlocks.BRASS_CASING)
+                .define('P', Items.PISTON)
+                .unlockedBy("has_item", has(ZmBlocks.PNEUMATIC_TUBE))
+                .save(out, Zahnmark.id("crafting/tube_station"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.BANK_COUNTER)
                 .pattern("BBB").pattern("PCP").pattern("PPP")
                 .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', ItemTags.PLANKS)

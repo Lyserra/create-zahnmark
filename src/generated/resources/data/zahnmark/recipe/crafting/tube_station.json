@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "T": {
+      "item": "zahnmark:pneumatic_tube"
+    }
+  },
+  "pattern": [
+    " T ",
+    "BCB",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "zahnmark:tube_station"
+  }
+}

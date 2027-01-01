@@ -15,6 +15,8 @@ import de.lyserra.zahnmark.post.PostRegistry;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmItems;
+import de.lyserra.zahnmark.tube.TubeNetwork;
+import de.lyserra.zahnmark.tube.TubeStationBlockEntity;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -115,5 +117,39 @@ public final class PostTests {
             helper.assertTrue(registry.waiting(recipient.getUUID()) == 1, "the letter arrives after its delivery time");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void tubesCarryPaperAndMoneyBetweenJoinedStations(GameTestHelper helper) {
+        ServerPlayer clerk = player(helper, "zm_clerk");
+        BlockPos from = new BlockPos(0, 1, 0);
+        BlockPos to = new BlockPos(2, 1, 0);
+        helper.setBlock(from, ZmBlocks.TUBE_STATION.get());
+        helper.setBlock(to, ZmBlocks.TUBE_STATION.get());
+        helper.setBlock(from.above(), ZmBlocks.PNEUMATIC_TUBE.get());
+        helper.setBlock(to.above(), ZmBlocks.PNEUMATIC_TUBE.get());
+        TubeStationBlockEntity source = (TubeStationBlockEntity) helper.getBlockEntity(from);
+        TubeStationBlockEntity target = (TubeStationBlockEntity) helper.getBlockEntity(to);
+        target.setOwner(clerk.getUUID());
+        BlockPos targetPos = helper.absolutePos(to);
+
+        clerk.setItemInHand(InteractionHand.MAIN_HAND, Currency.circulating(Denomination.TALER, 5));
+        helper.assertTrue(TubeNetwork.reachable(helper.getLevel(), helper.absolutePos(from)).isEmpty()
+                && !source.send(clerk, targetPos) && clerk.getMainHandItem().getCount() == 5, "a gap in the tube stops everything");
+        helper.setBlock(new BlockPos(1, 2, 0), ZmBlocks.PNEUMATIC_TUBE.get());
+        helper.assertTrue(TubeNetwork.reachable(helper.getLevel(), helper.absolutePos(from)).getOrDefault(targetPos, 0) == 3,
+                "three joined tubes reach the other station");
+        clerk.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ZmItems.PARCELS.get(ParcelSize.SMALL).get()));
+        helper.assertTrue(source.send(clerk, targetPos) && clerk.getMainHandItem().isEmpty()
+                && target.arrived().getStackInSlot(0).getCount() == 5, "money travels");
+        helper.assertTrue(!source.send(clerk, targetPos) && !clerk.getOffhandItem().isEmpty(), "parcels do not fit");
+        ServerPlayer nosy = player(helper, "zm_tube_nosy");
+        target.request(nosy, "take", "", 0);
+        helper.assertTrue(target.arrived().getStackInSlot(0).getCount() == 5, "only the owner empties a station");
+        clerk.getInventory().clearContent();
+        target.request(clerk, "take", "", 0);
+        helper.assertTrue(clerk.getInventory().countItem(ZmItems.COINS.get(Denomination.TALER).get()) == 5
+                && target.arrived().getStackInSlot(0).isEmpty(), "the owner does");
+        helper.succeed();
     }
 }

@@ -56,6 +56,7 @@ public final class ClientHooks {
             case "letter_write" -> new LetterScreen(view, true);
             case "letter_read" -> new LetterScreen(view, false);
             case "mail" -> new MailScreen(view);
+            case "tube" -> new TubeScreen(view);
             case "post_office" -> new PostOfficeScreen(view);
             default -> null;
         };
@@ -72,6 +73,7 @@ public final class ClientHooks {
             case "coin_slot" -> CoinSlotScreen.class;
             case "letter_write", "letter_read" -> LetterScreen.class;
             case "mail" -> MailScreen.class;
+            case "tube" -> TubeScreen.class;
             case "post_office" -> PostOfficeScreen.class;
             default -> null;
         };

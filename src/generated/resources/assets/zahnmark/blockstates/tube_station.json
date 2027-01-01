@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "zahnmark:block/tube_station",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "zahnmark:block/tube_station"
+    },
+    "facing=south": {
+      "model": "zahnmark:block/tube_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zahnmark:block/tube_station",
+      "y": 270
+    }
+  }
+}

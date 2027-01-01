@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "pattern": [
+    "BGB"
+  ],
+  "result": {
+    "count": 8,
+    "id": "zahnmark:pneumatic_tube"
+  }
+}
