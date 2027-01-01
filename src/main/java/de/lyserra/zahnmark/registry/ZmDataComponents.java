@@ -2,6 +2,7 @@ package de.lyserra.zahnmark.registry;
 
 import com.mojang.serialization.Codec;
 import de.lyserra.zahnmark.post.Address;
+import net.minecraft.network.codec.StreamCodec;
 import de.lyserra.zahnmark.check.CheckData;
 import de.lyserra.zahnmark.check.CheckbookData;
 import de.lyserra.zahnmark.Zahnmark;
@@ -44,7 +45,7 @@ public final class ZmDataComponents {
     public static final Supplier<DataComponentType<Address>> ADDRESS = COMPONENTS.registerComponentType("address",
             b -> b.persistent(Address.CODEC).networkSynchronized(Address.STREAM_CODEC));
     public static final Supplier<DataComponentType<String>> LETTER_TEXT = COMPONENTS.registerComponentType("letter_text",
-            b -> b.persistent(Codec.string(0, 1024)));
+            b -> b.persistent(Codec.string(0, 1024)).networkSynchronized(StreamCodec.unit("")));
 
     public static final Supplier<DataComponentType<UUID>> WALLET_ID = COMPONENTS.registerComponentType("wallet_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));

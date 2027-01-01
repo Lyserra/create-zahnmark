@@ -287,9 +287,14 @@ public final class Ledger {
         if (account.kind == Account.Kind.CITY || (!leaving && !dismissing)) {
             return Result.NOT_OWNER;
         }
-        if (account.members.remove(member) == null) {
+        if (!account.members.containsKey(member)) {
             return Result.NOT_A_MEMBER;
         }
+        payOwed(account, member, System.currentTimeMillis());
+        if (!leaving && account.owed(member) > 0) {
+            return Result.INSUFFICIENT_FUNDS;
+        }
+        account.members.remove(member);
         account.rights.remove(member);
         account.wages.remove(member);
         account.owed.remove(member);
@@ -311,7 +316,8 @@ public final class Ledger {
         }
         int cleaned = rights & Account.ALL_RIGHTS;
         boolean touchesManagement = ((cleaned | account.rights(member)) & Account.MANAGE) != 0;
-        if (touchesManagement && !account.isOwner(actor)) {
+        boolean grantsBeyondOwn = (cleaned & ~account.rights(member) & ~account.rights(actor)) != 0;
+        if ((touchesManagement || grantsBeyondOwn) && !account.isOwner(actor)) {
             return Result.NOT_OWNER;
         }
         account.rights.put(member, cleaned);
@@ -359,14 +365,18 @@ public final class Ledger {
                     company.owed.put(employee, Math.min(MAX_OWED, company.owed(employee) + wage));
                     onChange.run();
                 }
-                long pay = Math.min(company.owed(employee), company.balance);
-                Account target = pay <= 0 ? null : accounts.values().stream()
-                        .filter(account -> account.kind == Account.Kind.PRIVATE && account.isOwner(employee))
-                        .findFirst().orElse(null);
-                if (target != null && move(company, target.iban, company.name, pay, "", Transaction.Type.WAGE, now).ok()) {
-                    company.owed.put(employee, company.owed(employee) - pay);
-                }
+                payOwed(company, employee, now);
             }
+        }
+    }
+
+    private void payOwed(Account company, UUID employee, long now) {
+        long pay = Math.min(company.owed(employee), company.balance);
+        Account target = pay <= 0 ? null : accounts.values().stream()
+                .filter(account -> account.kind == Account.Kind.PRIVATE && account.isOwner(employee))
+                .findFirst().orElse(null);
+        if (target != null && move(company, target.iban, company.name, pay, "", Transaction.Type.WAGE, now).ok()) {
+            company.owed.put(employee, company.owed(employee) - pay);
         }
     }
 

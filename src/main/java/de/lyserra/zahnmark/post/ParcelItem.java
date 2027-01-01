@@ -32,6 +32,11 @@ public class ParcelItem extends Item {
         return size;
     }
 
+    @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
     public static List<ItemStack> contents(ItemStack parcel) {
         List<ItemStack> items = new ArrayList<>();
         parcel.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemsCopy().forEach(items::add);
@@ -47,7 +52,8 @@ public class ParcelItem extends Item {
     }
 
     private static boolean packable(ItemStack stack) {
-        return !stack.isEmpty() && !(stack.getItem() instanceof ParcelItem) && stack.getItem().canFitInsideContainerItems();
+        return !stack.isEmpty() && stack.getItem().canFitInsideContainerItems()
+                && !stack.has(DataComponents.CONTAINER) && !stack.has(DataComponents.BUNDLE_CONTENTS);
     }
 
     @Override
