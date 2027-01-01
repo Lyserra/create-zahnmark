@@ -127,7 +127,7 @@ final class MaterialRecipes extends RecipeProvider {
                 .unlockedBy("has_item", has(ZmItems.LOUPE))
                 .save(out, Zahnmark.id("crafting/verifier_upgrade"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmItems.CHECKBOOK)
-                .requires(Items.PAPER, 3).requires(Items.LEATHER)
+                .requires(Items.PAPER, 3).requires(Items.LEATHER).requires(Items.INK_SAC)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/checkbook"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ZmBlocks.COIN_SLOT)
