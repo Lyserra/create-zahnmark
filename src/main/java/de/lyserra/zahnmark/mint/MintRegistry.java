@@ -135,6 +135,10 @@ public final class MintRegistry extends SavedData {
                 .computeIfAbsent(new Factory<>(MintRegistry::new, MintRegistry::load), NAME);
     }
 
+    public java.util.Collection<Mint> all() {
+        return java.util.List.copyOf(mints.values());
+    }
+
     public Optional<Mint> byId(UUID id) {
         return Optional.ofNullable(mints.get(id));
     }

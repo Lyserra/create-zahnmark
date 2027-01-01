@@ -83,7 +83,8 @@ public class BankScreen extends AbstractContainerScreen<BankMenu> {
         targetIban = add(Tab.TRANSFER, box(8, ROW_1, 160, 16, "iban_hint"));
         transferAmount = add(Tab.TRANSFER, box(8, ROW_2, 78, 24, "amount_hint"));
         note = add(Tab.TRANSFER, box(90, ROW_2, 78, Ledger.MAX_NOTE_LENGTH, "note_hint"));
-        add(Tab.TRANSFER, button(text("transfer"), 8, ROW_3, 160, 16,
+        add(Tab.TRANSFER, button(text("checkbook"), 90, ROW_3, 78, 16, () -> send(Action.ISSUE_CHECKBOOK, "", 0, "")));
+        add(Tab.TRANSFER, button(text("transfer"), 8, ROW_3, 78, 16,
                 () -> sendAmount(Action.TRANSFER, targetIban.getValue(), transferAmount, note.getValue())));
 
         accountName = add(Tab.ACCOUNT, box(8, ROW_1, 98, Ledger.MAX_NAME_LENGTH, "name_hint"));

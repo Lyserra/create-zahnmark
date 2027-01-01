@@ -26,7 +26,13 @@ public enum Result {
     PRICE_CHANGED,
     NOT_LINKED,
     NO_NOTES,
-    REGISTER_FULL;
+    NO_CHECKBOOK,
+    NO_INVOICE,
+    CHECK_INVALID,
+    CHECK_NOT_YOURS,
+    CHECK_BOUNCED,
+    CHECK_ISSUED,
+    CHECK_REDEEMED;
 
     public boolean ok() {
         return this == OK;

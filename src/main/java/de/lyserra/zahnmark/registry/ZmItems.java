@@ -10,6 +10,8 @@ import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.colony.ColonyCertificateItem;
+import de.lyserra.zahnmark.check.CheckItem;
+import de.lyserra.zahnmark.check.CheckbookItem;
 import de.lyserra.zahnmark.item.HintItem;
 import de.lyserra.zahnmark.mint.LoupeItem;
 import de.lyserra.zahnmark.mint.office.MintLinkItem;
@@ -61,6 +63,14 @@ public final class ZmItems {
             p -> new HintItem(p, "zahnmark.forged_stamp.hint"));
     public static final ItemEntry<HintItem> VERIFIER_UPGRADE = Zahnmark.REGISTRATE
             .item("verifier_upgrade", p -> new HintItem(p, "zahnmark.verifier.hint")).register();
+    public static final ItemEntry<CheckbookItem> CHECKBOOK = tool("checkbook", CheckbookItem::new);
+    public static final ItemEntry<CheckItem> CHECK = Zahnmark.REGISTRATE.item("check", CheckItem::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/check_signed")).override()
+                    .predicate(Zahnmark.id("bounced"), 1f)
+                    .model(prov.withExistingParent("item/check_bounced", "item/generated")
+                            .texture("layer0", prov.modLoc("item/check_bounced"))).end())
+            .register();
     public static final ItemEntry<Item> SECURITY_PULP = simple("security_pulp");
     public static final ItemEntry<Item> SECURITY_PAPER = simple("security_paper");
     public static final ItemEntry<Item> PRINTING_INK = simple("printing_ink");

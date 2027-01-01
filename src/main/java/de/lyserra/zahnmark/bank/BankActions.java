@@ -1,6 +1,8 @@
 package de.lyserra.zahnmark.bank;
 
 import de.lyserra.zahnmark.config.ZmConfig;
+import de.lyserra.zahnmark.check.CheckActions;
+import de.lyserra.zahnmark.colony.CityAccounts;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.mint.MintRegistry;
 import de.lyserra.zahnmark.note.NoteItem;
@@ -39,6 +41,7 @@ public final class BankActions {
         if (!(player.containerMenu instanceof BankMenu menu) || !menu.stillValid(player) || !Throttle.allow(player)) {
             return;
         }
+        CityAccounts.refresh(player.server);
         Ledger ledger = Bank.get(player.server);
         UUID id = player.getUUID();
         String name = player.getGameProfile().getName();
@@ -66,6 +69,7 @@ public final class BankActions {
                     .map(member -> ledger.removeMember(iban, id, member))
                     .orElse(Result.NOT_A_MEMBER);
             case ISSUE_CARD -> issueCard(ledger, player, iban, request.text());
+            case ISSUE_CHECKBOOK -> CheckActions.issueBook(ledger, player, iban);
             case LOCK_CARD, UNLOCK_CARD, REMOVE_CARD -> {
                 UUID card;
                 try {

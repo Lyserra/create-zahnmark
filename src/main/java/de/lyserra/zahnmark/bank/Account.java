@@ -15,6 +15,7 @@ public final class Account {
     String ownerName;
     String name;
     long balance;
+    Kind kind = Kind.PRIVATE;
     final Map<UUID, String> members = new LinkedHashMap<>();
     final Map<UUID, Card> cards = new LinkedHashMap<>();
     final Deque<Transaction> history = new ArrayDeque<>();
@@ -24,6 +25,24 @@ public final class Account {
         this.owner = owner;
         this.ownerName = ownerName;
         this.name = name;
+    }
+
+    /** Private accounts count towards a player's limit. City and company accounts are opened by other means. */
+    public enum Kind {
+        PRIVATE, CITY, COMPANY;
+
+        static Kind byName(String name) {
+            for (Kind kind : values()) {
+                if (kind.name().equals(name)) {
+                    return kind;
+                }
+            }
+            return PRIVATE;
+        }
+    }
+
+    public Kind kind() {
+        return kind;
     }
 
     public static final class Card {

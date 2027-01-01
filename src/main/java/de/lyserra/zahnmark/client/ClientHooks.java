@@ -48,6 +48,8 @@ public final class ClientHooks {
         }
         Screen screen = switch (view.screen()) {
             case "mint_office" -> new MintOfficeScreen(view);
+            case "checkbook" -> new CheckbookScreen(view);
+            case "check" -> new CheckScreen(view);
             default -> null;
         };
         if (screen != null) {
@@ -58,6 +60,8 @@ public final class ClientHooks {
     private static Class<?> screenClass(String key) {
         return switch (key) {
             case "mint_office" -> MintOfficeScreen.class;
+            case "checkbook" -> CheckbookScreen.class;
+            case "check" -> CheckScreen.class;
             default -> null;
         };
     }

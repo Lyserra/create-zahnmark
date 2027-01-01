@@ -2,6 +2,7 @@ package de.lyserra.zahnmark.client;
 
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.currency.CoinItem;
+import de.lyserra.zahnmark.check.CheckData;
 import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
@@ -46,6 +47,10 @@ public final class ZahnmarkClient {
             });
             ItemProperties.register(coin.get(), STACK_PROPERTY, (stack, level, entity, seed) ->
                     CoinItem.StackLook.of(stack.getCount()).modelIndex());
+            ItemProperties.register(ZmItems.CHECK.get(), Zahnmark.id("bounced"), (stack, level, entity, seed) -> {
+                CheckData check = stack.get(ZmDataComponents.CHECK);
+                return check != null && check.bounced() ? 1f : 0f;
+            });
             java.util.stream.Stream.concat(ZmItems.NOTES.values().stream(), ZmItems.RAW_NOTES.values().stream())
                     .forEach(note -> ItemProperties.register(note.get(), MOTIF_PROPERTY, (stack, level, entity, seed) -> {
                         Motif motif = stack.get(ZmDataComponents.MOTIF);

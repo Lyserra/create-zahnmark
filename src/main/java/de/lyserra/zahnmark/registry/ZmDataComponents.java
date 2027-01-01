@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.registry;
 
+import de.lyserra.zahnmark.check.CheckData;
+import de.lyserra.zahnmark.check.CheckbookData;
 import de.lyserra.zahnmark.Zahnmark;
 import de.lyserra.zahnmark.currency.Minting;
 import de.lyserra.zahnmark.currency.Motif;
@@ -31,6 +33,11 @@ public final class ZmDataComponents {
 
     public static final Supplier<DataComponentType<UUID>> LINK = COMPONENTS.registerComponentType("link",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<CheckData>> CHECK = COMPONENTS.registerComponentType("check",
+            b -> b.persistent(CheckData.CODEC).networkSynchronized(CheckData.STREAM_CODEC));
+    public static final Supplier<DataComponentType<CheckbookData>> CHECKBOOK = COMPONENTS.registerComponentType("checkbook",
+            b -> b.persistent(CheckbookData.CODEC).networkSynchronized(CheckbookData.STREAM_CODEC));
 
     public static final Supplier<DataComponentType<UUID>> WALLET_ID = COMPONENTS.registerComponentType("wallet_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));

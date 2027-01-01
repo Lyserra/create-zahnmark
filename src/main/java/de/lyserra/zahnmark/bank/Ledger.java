@@ -62,7 +62,17 @@ public final class Ledger {
         if (cleaned.isEmpty() || cleaned.length() > MAX_NAME_LENGTH) {
             return new Opened(Result.INVALID_NAME, null);
         }
-        long owned = accounts.values().stream().filter(account -> account.isOwner(owner)).count();
+        return open(owner, ownerName, cleaned, Account.Kind.PRIVATE, limit, random);
+    }
+
+    /** Opens an account of the given kind. Only accounts of the same kind count towards the limit. */
+    public Opened open(UUID owner, String ownerName, String name, Account.Kind kind, int limit, RandomGenerator random) {
+        String cleaned = clip(name, MAX_NAME_LENGTH);
+        if (cleaned.isEmpty()) {
+            return new Opened(Result.INVALID_NAME, null);
+        }
+        long owned = accounts.values().stream()
+                .filter(account -> account.kind == kind && account.isOwner(owner)).count();
         if (owned >= limit) {
             return new Opened(Result.LIMIT_REACHED, null);
         }
@@ -77,6 +87,7 @@ public final class Ledger {
             return new Opened(Result.LIMIT_REACHED, null);
         }
         Account account = new Account(iban, owner, ownerName, cleaned);
+        account.kind = kind;
         accounts.put(iban, account);
         onChange.run();
         return new Opened(Result.OK, account);
@@ -89,6 +100,9 @@ public final class Ledger {
         }
         if (!account.isOwner(actor)) {
             return Result.NOT_OWNER;
+        }
+        if (account.kind == Account.Kind.CITY) {
+            return Result.NO_ACCESS;
         }
         if (account.balance != 0) {
             return Result.NOT_EMPTY;
@@ -174,6 +188,41 @@ public final class Ledger {
         record(target, new Transaction(now, type, amount, "", actorName, clip(note)));
         onChange.run();
         return Result.OK;
+    }
+
+    /** Takes money out of an account on the strength of a claim the bank itself has checked, such as a signed check. */
+    public Result debit(String from, String actorName, long amount, String note, Transaction.Type type, long now) {
+        Account source = find(from).orElse(null);
+        if (source == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (amount <= 0) {
+            return Result.INVALID_AMOUNT;
+        }
+        if (source.balance < amount) {
+            return Result.INSUFFICIENT_FUNDS;
+        }
+        source.balance -= amount;
+        record(source, new Transaction(now, type, -amount, "", actorName, clip(note)));
+        onChange.run();
+        return Result.OK;
+    }
+
+    /** Moves money between accounts on the strength of a claim the bank itself has checked. */
+    public Result collect(String from, String to, String actorName, long amount, String note, Transaction.Type type,
+                          long now) {
+        Account source = find(from).orElse(null);
+        return source == null ? Result.NO_ACCOUNT : move(source, to, actorName, amount, note, type, now);
+    }
+
+    /** Replaces who besides the owner may use an account whose members follow from an office, not from invitations. */
+    public void setMembers(String iban, Map<UUID, String> members) {
+        Account account = find(iban).orElse(null);
+        if (account != null && !account.members.equals(members)) {
+            account.members.clear();
+            account.members.putAll(members);
+            onChange.run();
+        }
     }
 
     private Result move(Account source, String to, String actorName, long amount, String note,

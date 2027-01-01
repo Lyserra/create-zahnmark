@@ -16,7 +16,7 @@ public record BankActionPayload(Action action, String iban, String text, long am
 
     public enum Action {
         REFRESH, OPEN, CLOSE, DEPOSIT, WITHDRAW, WITHDRAW_NOTES, TRANSFER, ADD_MEMBER, REMOVE_MEMBER, LEAVE,
-        ISSUE_CARD, LOCK_CARD, UNLOCK_CARD, REMOVE_CARD
+        ISSUE_CARD, ISSUE_CHECKBOOK, LOCK_CARD, UNLOCK_CARD, REMOVE_CARD
     }
 
     public static final Type<BankActionPayload> TYPE = new Type<>(Zahnmark.id("bank_action"));

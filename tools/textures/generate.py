@@ -1207,7 +1207,6 @@ def build_money_and_post():
         "item/verifier_upgrade": keyed(VERIFIER, BRASS, STEEL, GLASS),
         "item/mint_link": template(MINT_LINK, BRASS, IRON),
         "item/checkbook": keyed(CHECKBOOK, TEAL, upper=PAPER[:3] + BRASS[4:6]),
-        "item/check": check("blank"),
         "item/check_signed": check("signed"),
         "item/check_bounced": check("bounced"),
         "item/letter_paper": letter_paper(),

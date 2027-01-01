@@ -48,6 +48,7 @@ public final class Bank extends SavedData {
                     Ledger.clip(entry.getString("ownerName"), MAX_PLAYER_NAME),
                     Ledger.clip(entry.getString("name"), Ledger.MAX_NAME_LENGTH));
             account.balance = Math.max(0, entry.getLong("balance"));
+            account.kind = Account.Kind.byName(entry.getString("kind"));
             for (Tag rawMember : entry.getList("members", Tag.TAG_COMPOUND)) {
                 CompoundTag member = (CompoundTag) rawMember;
                 if (member.hasUUID("id")) {
@@ -87,6 +88,7 @@ public final class Bank extends SavedData {
             entry.putString("ownerName", account.ownerName);
             entry.putString("name", account.name);
             entry.putLong("balance", account.balance);
+            entry.putString("kind", account.kind.name());
             ListTag members = new ListTag();
             account.members.forEach((id, name) -> {
                 CompoundTag member = new CompoundTag();

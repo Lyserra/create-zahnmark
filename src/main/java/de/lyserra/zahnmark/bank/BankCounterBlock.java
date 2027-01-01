@@ -3,6 +3,10 @@ package de.lyserra.zahnmark.bank;
 import com.simibubi.create.foundation.block.IBE;
 import de.lyserra.zahnmark.block.FacingBlock;
 import de.lyserra.zahnmark.registry.ZmBlockEntities;
+import de.lyserra.zahnmark.registry.ZmDataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import de.lyserra.zahnmark.registry.ZmMenus;
@@ -32,6 +36,18 @@ public class BankCounterBlock extends FacingBlock implements IBE<BankCounterBloc
             BankActions.sync(serverPlayer, null);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.has(ZmDataComponents.CHECK)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            withBlockEntityDo(level, pos, counter -> counter.showCheck(serverPlayer, ""));
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

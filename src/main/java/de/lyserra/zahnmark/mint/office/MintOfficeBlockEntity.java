@@ -1,6 +1,7 @@
 package de.lyserra.zahnmark.mint.office;
 
 import de.lyserra.zahnmark.bank.BankActions;
+import de.lyserra.zahnmark.colony.CityAccounts;
 import de.lyserra.zahnmark.colony.Colonies;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.currency.Money;
@@ -68,6 +69,7 @@ public class MintOfficeBlockEntity extends WorkstationBlockEntity implements Dev
                 return;
             }
             stamp = held.split(1);
+            CityAccounts.ensure(player.server, city.get());
             notifyUpdate();
             player.displayClientMessage(Component.translatable("zahnmark.mint_office.installed", seal.city()), true);
             return;
