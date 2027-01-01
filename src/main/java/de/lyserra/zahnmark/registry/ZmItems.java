@@ -9,6 +9,7 @@ import de.lyserra.zahnmark.commerce.ReceiptItem;
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Motif;
+import de.lyserra.zahnmark.colony.ColonyCertificateItem;
 import de.lyserra.zahnmark.mint.LoupeItem;
 import de.lyserra.zahnmark.mint.MotifStampItem;
 import de.lyserra.zahnmark.mint.SealStampItem;
@@ -46,6 +47,10 @@ public final class ZmItems {
     public static final ItemEntry<Item> PUNCH_STAMP = tool("punch_stamp", Item::new);
     public static final ItemEntry<MotifStampItem> MOTIF_STAMP = tool("motif_stamp", MotifStampItem::new);
     public static final ItemEntry<SealStampItem> SEAL_STAMP = tool("seal_stamp", SealStampItem::new);
+    public static final ItemEntry<ColonyCertificateItem> COLONY_CERTIFICATE = Zahnmark.REGISTRATE
+            .item("colony_certificate", ColonyCertificateItem::new)
+            .properties(p -> p.stacksTo(1))
+            .register();
     public static final ItemEntry<LoupeItem> LOUPE = tool("loupe", LoupeItem::new);
 
     public static final Map<WalletTier, ItemEntry<WalletItem>> WALLETS = new EnumMap<>(WalletTier.class);

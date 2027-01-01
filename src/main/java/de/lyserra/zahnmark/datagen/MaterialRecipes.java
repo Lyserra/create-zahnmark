@@ -3,6 +3,8 @@ package de.lyserra.zahnmark.datagen;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import de.lyserra.zahnmark.Zahnmark;
+import de.lyserra.zahnmark.colony.SealStampRecipe;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import de.lyserra.zahnmark.registry.ZmBlocks;
 import de.lyserra.zahnmark.registry.ZmItems;
 import de.lyserra.zahnmark.registry.ZmTags;
@@ -47,6 +49,7 @@ final class MaterialRecipes extends RecipeProvider {
 
         TagKey<Item> ironSheet = ZmTags.commonItem("plates/iron");
         TagKey<Item> brassSheet = ZmTags.commonItem("plates/brass");
+        SpecialRecipeBuilder.special(SealStampRecipe::new).save(out, Zahnmark.id("crafting/seal_stamp"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ZmItems.PUNCH_STAMP)
                 .pattern("A").pattern("I").pattern("I")
                 .define('A', AllItems.ANDESITE_ALLOY).define('I', ironSheet)

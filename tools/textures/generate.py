@@ -290,6 +290,29 @@ def invoice(signed):
     return img
 
 
+def certificate():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paper = ["#6e5a3a", "#b89f6c", "#d9c595", "#efe2bb", "#fbf3d6"]
+    for y in range(1, 15):
+        for x in range(2, 14):
+            edge = x in (2, 13) or y in (1, 14)
+            img.putpixel((x, y), rgb(paper[0] if edge else paper[3 if (x + y) % 5 else 4]))
+    for x in range(3, 13):
+        img.putpixel((x, 13), rgb(paper[1]))
+    for y in range(2, 14):
+        img.putpixel((12, y), rgb(paper[2]))
+    for x in range(4, 12):
+        img.putpixel((x, 3), rgb(GOLD[3]))
+    for y in (5, 7):
+        for x in range(4, 11 if y == 5 else 9):
+            img.putpixel((x, y), rgb(paper[0]))
+    wax = ["#5e1414", "#8a1f1f", "#b83030", "#e0564f"]
+    for x, y, c in ((8, 9, 1), (9, 9, 2), (10, 9, 1), (7, 10, 1), (8, 10, 3), (9, 10, 2), (10, 10, 2), (11, 10, 0),
+                    (7, 11, 1), (8, 11, 2), (9, 11, 2), (10, 11, 1), (11, 11, 0), (8, 12, 0), (9, 12, 0), (10, 12, 0)):
+        img.putpixel((x, y), rgb(wax[c]))
+    return img
+
+
 STEEL = ["#1f2024", "#2b2b2e", "#353438", "#3f3e42", "#4f4f4f", "#676161", "#8d8b8b"]
 ANDESITE = ["#353b39", "#404543", "#494c4a", "#60635f", "#707570", "#8f9691", "#9aa49d", "#a8b3ab", "#c3cbc5"]
 DARK_FRAME = ["#1f2024", "#2b2b2e", "#353438", "#3f3e42", "#4f4f4f", "#595858", "#676161", "#757171", "#8d8b8b"]
@@ -550,6 +573,7 @@ def build():
         "block/cash_register_display": register_display(),
         "block/cash_register_keys": register_keys(),
         "block/money_counter_tray": counter_tray(),
+        "item/colony_certificate": certificate(),
         "item/receipt": receipt(),
         "item/invoice_form": invoice(False),
         "item/invoice": invoice(True),

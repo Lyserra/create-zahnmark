@@ -23,7 +23,7 @@ public final class Currency {
         if (minting.seal().isEmpty()) {
             return Authenticity.UNSEALED;
         }
-        return MintRegistry.get(server).isVerified(minting.seal().get())
+        return MintRegistry.get(server).byId(minting.seal().get()).isPresent()
                 ? Authenticity.GENUINE
                 : Authenticity.COUNTERFEIT;
     }

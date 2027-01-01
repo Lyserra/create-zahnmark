@@ -44,7 +44,7 @@ public class LoupeItem extends Item {
             case UNSEALED -> Component.translatable("zahnmark.loupe.unsealed").withStyle(ChatFormatting.YELLOW);
             case GENUINE -> Component.translatable("zahnmark.loupe.genuine", cityOf(server, coin))
                     .withStyle(ChatFormatting.GREEN);
-            case COUNTERFEIT -> Component.translatable("zahnmark.loupe.counterfeit", cityOf(server, coin))
+            case COUNTERFEIT -> Component.translatable("zahnmark.loupe.counterfeit")
                     .withStyle(ChatFormatting.RED);
         };
     }

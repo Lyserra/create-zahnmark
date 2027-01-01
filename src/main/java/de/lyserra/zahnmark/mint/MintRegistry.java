@@ -1,7 +1,8 @@
 package de.lyserra.zahnmark.mint;
 
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
+import de.lyserra.zahnmark.bank.Ledger;
+import de.lyserra.zahnmark.currency.Seal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +21,7 @@ public final class MintRegistry extends SavedData {
 
     private final Map<UUID, Mint> mints = new LinkedHashMap<>();
 
-    public record Mint(UUID id, String city, UUID owner, boolean verified) {
+    public record Mint(UUID id, String city, UUID owner) {
     }
 
     public static MintRegistry get(MinecraftServer server) {
@@ -28,49 +29,36 @@ public final class MintRegistry extends SavedData {
                 .computeIfAbsent(new Factory<>(MintRegistry::new, MintRegistry::load), NAME);
     }
 
-    public Optional<Mint> byCity(String city) {
-        return mints.values().stream().filter(m -> m.city().equalsIgnoreCase(city)).findFirst();
-    }
-
     public Optional<Mint> byId(UUID id) {
         return Optional.ofNullable(mints.get(id));
     }
 
-    public Collection<Mint> all() {
-        return mints.values();
+    public Optional<Mint> byOwner(UUID owner) {
+        return mints.values().stream().filter(m -> m.owner().equals(owner)).findFirst();
     }
 
-    public boolean isVerified(UUID id) {
-        Mint mint = mints.get(id);
-        return mint != null && mint.verified();
-    }
-
-    public Optional<Mint> create(String city, UUID owner) {
-        if (byCity(city).isPresent()) {
+    /** A player founds at most one mint, ever; empty if they already have one. */
+    public Optional<Mint> found(UUID owner, String city) {
+        if (byOwner(owner).isPresent()) {
             return Optional.empty();
         }
-        Mint mint = new Mint(UUID.randomUUID(), city, owner, false);
+        Mint mint = new Mint(UUID.randomUUID(), cityName(city), owner);
         mints.put(mint.id(), mint);
         setDirty();
         return Optional.of(mint);
     }
 
-    public boolean setVerified(UUID id, boolean verified) {
-        Mint mint = mints.get(id);
-        if (mint == null || mint.verified() == verified) {
-            return false;
-        }
-        mints.put(id, new Mint(mint.id(), mint.city(), mint.owner(), verified));
-        setDirty();
-        return true;
+    public void rename(UUID owner, String city) {
+        byOwner(owner).ifPresent(mint -> {
+            mints.put(mint.id(), new Mint(mint.id(), cityName(city), mint.owner()));
+            setDirty();
+        });
     }
 
-    public boolean remove(UUID id) {
-        if (mints.remove(id) == null) {
-            return false;
-        }
-        setDirty();
-        return true;
+    private static String cityName(String raw) {
+        String cleaned = Ledger.clean(raw);
+        cleaned = cleaned.length() > Seal.MAX_CITY_LENGTH ? cleaned.substring(0, Seal.MAX_CITY_LENGTH).strip() : cleaned;
+        return cleaned.isEmpty() ? "?" : cleaned;
     }
 
     @Override
@@ -81,7 +69,6 @@ public final class MintRegistry extends SavedData {
             entry.putUUID("id", mint.id());
             entry.putString("city", mint.city());
             entry.putUUID("owner", mint.owner());
-            entry.putBoolean("verified", mint.verified());
             list.add(entry);
         }
         tag.put("mints", list);
@@ -96,8 +83,7 @@ public final class MintRegistry extends SavedData {
                 LOGGER.warn("Skipping malformed mint entry: {}", entry);
                 continue;
             }
-            Mint mint = new Mint(entry.getUUID("id"), entry.getString("city"), entry.getUUID("owner"),
-                    entry.getBoolean("verified"));
+            Mint mint = new Mint(entry.getUUID("id"), entry.getString("city"), entry.getUUID("owner"));
             registry.mints.put(mint.id(), mint);
         }
         return registry;

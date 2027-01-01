@@ -1,7 +1,7 @@
 package de.lyserra.zahnmark;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import de.lyserra.zahnmark.command.ZmCommands;
+import de.lyserra.zahnmark.colony.ColonyMints;
 import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.datagen.ZmDatagen;
 import de.lyserra.zahnmark.mint.MintingEvents;
@@ -10,6 +10,7 @@ import de.lyserra.zahnmark.registry.ZmBlockEntities;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmLang;
 import de.lyserra.zahnmark.registry.ZmMenus;
+import de.lyserra.zahnmark.registry.ZmRecipes;
 import de.lyserra.zahnmark.safe.SafeActions;
 import de.lyserra.zahnmark.wallet.WalletEvents;
 import net.neoforged.fml.ModContainer;
@@ -40,7 +41,8 @@ public final class Zahnmark {
         container.registerConfig(ModConfig.Type.SERVER, ZmConfig.SPEC);
         modEventBus.addListener(ZmDatagen::gatherData);
         modEventBus.addListener(ZmNetwork::register);
-        NeoForge.EVENT_BUS.addListener(ZmCommands::register);
+        modEventBus.addListener(ColonyMints::subscribe);
+        ZmRecipes.register(modEventBus);
         NeoForge.EVENT_BUS.register(WalletEvents.class);
         NeoForge.EVENT_BUS.register(MintingEvents.class);
         NeoForge.EVENT_BUS.register(SafeActions.class);

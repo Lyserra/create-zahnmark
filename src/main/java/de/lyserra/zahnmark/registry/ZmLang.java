@@ -99,6 +99,12 @@ public final class ZmLang {
             Map.entry("zahnmark.safe.wrong_code", "Wrong code"),
             Map.entry("zahnmark.safe.locked_out", "Too many wrong codes. Wait %s seconds"),
             Map.entry("zahnmark.bank.result.price_changed", "The price has changed, check again"),
+            Map.entry("zahnmark.certificate.city", "Colony %s"),
+            Map.entry("zahnmark.certificate.hint", "Craft with a brass ingot and andesite alloy into a currency stamp"),
+            Map.entry("zahnmark.certificate.blank", "Invalid: not assigned to a colony"),
+            Map.entry("zahnmark.colony.certificate", "Your colony %s may now mint coins. You received a colony certificate."),
+            Map.entry("zahnmark.colony.already_founded", "You already received a colony certificate, there is no second one."),
+            Map.entry("zahnmark.colony.member", "You already belong to the colony %s and get no certificate of your own."),
             Map.entry("zahnmark.stamp.deployer", "Held by a Deployer"),
             Map.entry("zahnmark.coin.value", "Value: %s"),
             Map.entry("zahnmark.coin.motif", "Motif: %s"),
@@ -110,22 +116,11 @@ public final class ZmLang {
             Map.entry("zahnmark.loupe.circulating", "Genuine: circulating coin"),
             Map.entry("zahnmark.loupe.unsealed", "Not valid: the coin carries no seal"),
             Map.entry("zahnmark.loupe.genuine", "Genuine: minted in %s"),
-            Map.entry("zahnmark.loupe.counterfeit", "Counterfeit: the seal of %s is not recognised"),
+            Map.entry("zahnmark.loupe.counterfeit", "Counterfeit: the seal belongs to no colony"),
             Map.entry("zahnmark.wallet.balance", "Contains: %s"),
             Map.entry("key.zahnmark.open_wallet", "Open Wallet"),
             Map.entry("key.categories.zahnmark", "Create: Zahnmark"),
-            Map.entry("curios.identifier.wallet", "Wallet"),
-            Map.entry("zahnmark.command.mint.exists", "A mint named %s already exists"),
-            Map.entry("zahnmark.command.mint.unknown", "There is no mint named %s"),
-            Map.entry("zahnmark.command.mint.issued", "Issued the seal stamp of %s to %s"),
-            Map.entry("zahnmark.command.mint.verified", "The mint of %s is now recognised"),
-            Map.entry("zahnmark.command.mint.revoked", "The mint of %s is no longer recognised"),
-            Map.entry("zahnmark.command.mint.removed", "Removed the mint of %s"),
-            Map.entry("zahnmark.command.mint.unchanged", "Nothing changed for the mint of %s"),
-            Map.entry("zahnmark.command.mint.list.empty", "There are no mints"),
-            Map.entry("zahnmark.command.mint.list.entry", "%s - %s"),
-            Map.entry("zahnmark.command.mint.state.verified", "recognised"),
-            Map.entry("zahnmark.command.mint.state.pending", "not recognised"));
+            Map.entry("curios.identifier.wallet", "Wallet"));
 
     private ZmLang() {
     }
