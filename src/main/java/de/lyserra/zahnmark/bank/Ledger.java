@@ -1,0 +1,341 @@
+package de.lyserra.zahnmark.bank;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.IntSupplier;
+import java.util.random.RandomGenerator;
+
+/** All accounts and every rule for moving money between them. Knows nothing about the game. */
+public final class Ledger {
+    public static final int MAX_NAME_LENGTH = 24;
+    public static final int MAX_NOTE_LENGTH = 48;
+    public static final int MAX_MEMBERS = 16;
+    public static final int MAX_CARDS = 8;
+    public static final int PIN_LENGTH = 4;
+    public static final int PIN_ATTEMPTS = 3;
+
+    final Map<String, Account> accounts = new LinkedHashMap<>();
+    private final IntSupplier historySize;
+    private final Runnable onChange;
+
+    public Ledger(IntSupplier historySize, Runnable onChange) {
+        this.historySize = historySize;
+        this.onChange = onChange;
+    }
+
+    public record Opened(Result result, Account account) {
+    }
+
+    public record Issued(Result result, UUID card) {
+    }
+
+    public Optional<Account> find(String iban) {
+        return Optional.ofNullable(accounts.get(Iban.normalize(iban)));
+    }
+
+    public Collection<Account> all() {
+        return Collections.unmodifiableCollection(accounts.values());
+    }
+
+    public List<Account> accountsOf(UUID player) {
+        List<Account> result = new ArrayList<>();
+        for (Account account : accounts.values()) {
+            if (account.canUse(player)) {
+                result.add(account);
+            }
+        }
+        return result;
+    }
+
+    public Opened open(UUID owner, String ownerName, String name, int limit, RandomGenerator random) {
+        String cleaned = name.strip();
+        if (cleaned.isEmpty() || cleaned.length() > MAX_NAME_LENGTH) {
+            return new Opened(Result.INVALID_NAME, null);
+        }
+        long owned = accounts.values().stream().filter(account -> account.isOwner(owner)).count();
+        if (owned >= limit) {
+            return new Opened(Result.LIMIT_REACHED, null);
+        }
+        String iban;
+        do {
+            iban = Iban.random(random);
+        } while (accounts.containsKey(iban));
+        Account account = new Account(iban, owner, ownerName, cleaned);
+        accounts.put(iban, account);
+        onChange.run();
+        return new Opened(Result.OK, account);
+    }
+
+    public Result close(String iban, UUID actor) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (account.balance != 0) {
+            return Result.NOT_EMPTY;
+        }
+        accounts.remove(account.iban);
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result checkDeposit(String iban, UUID actor, long amount) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.canUse(actor)) {
+            return Result.NO_ACCESS;
+        }
+        return amount <= 0 || Long.MAX_VALUE - account.balance < amount ? Result.INVALID_AMOUNT : Result.OK;
+    }
+
+    public Result deposit(String iban, UUID actor, String actorName, long amount, long now) {
+        Result check = checkDeposit(iban, actor, amount);
+        if (!check.ok()) {
+            return check;
+        }
+        Account account = find(iban).orElseThrow();
+        account.balance += amount;
+        record(account, new Transaction(now, Transaction.Type.DEPOSIT, amount, "", actorName, ""));
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result withdraw(String iban, UUID actor, String actorName, long amount, long now) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.canUse(actor)) {
+            return Result.NO_ACCESS;
+        }
+        if (amount <= 0) {
+            return Result.INVALID_AMOUNT;
+        }
+        if (account.balance < amount) {
+            return Result.INSUFFICIENT_FUNDS;
+        }
+        account.balance -= amount;
+        record(account, new Transaction(now, Transaction.Type.WITHDRAWAL, -amount, "", actorName, ""));
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result transfer(String from, String to, UUID actor, String actorName, long amount, String note,
+                           Transaction.Type type, long now) {
+        Account source = find(from).orElse(null);
+        if (source == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!source.canUse(actor)) {
+            return Result.NO_ACCESS;
+        }
+        return move(source, to, actorName, amount, note, type, now);
+    }
+
+    /** Credits money that was handed over in cash, for example at a register. */
+    public Result credit(String to, String actorName, long amount, String note, Transaction.Type type, long now) {
+        Account target = find(to).orElse(null);
+        if (target == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (amount <= 0 || Long.MAX_VALUE - target.balance < amount) {
+            return Result.INVALID_AMOUNT;
+        }
+        target.balance += amount;
+        record(target, new Transaction(now, type, amount, "", actorName, clip(note)));
+        onChange.run();
+        return Result.OK;
+    }
+
+    private Result move(Account source, String to, String actorName, long amount, String note,
+                        Transaction.Type type, long now) {
+        Account target = find(to).orElse(null);
+        if (target == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (source == target) {
+            return Result.SAME_ACCOUNT;
+        }
+        if (amount <= 0 || Long.MAX_VALUE - target.balance < amount) {
+            return Result.INVALID_AMOUNT;
+        }
+        if (source.balance < amount) {
+            return Result.INSUFFICIENT_FUNDS;
+        }
+        String text = clip(note);
+        source.balance -= amount;
+        target.balance += amount;
+        record(source, new Transaction(now, type, -amount, target.iban, actorName, text));
+        record(target, new Transaction(now, type, amount, source.iban, actorName, text));
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result addMember(String iban, UUID actor, UUID member, String memberName) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (account.canUse(member)) {
+            return Result.ALREADY_MEMBER;
+        }
+        if (account.members.size() >= MAX_MEMBERS) {
+            return Result.LIMIT_REACHED;
+        }
+        account.members.put(member, memberName);
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result removeMember(String iban, UUID actor, UUID member) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (account.members.remove(member) == null) {
+            return Result.NOT_A_MEMBER;
+        }
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result checkIssueCard(String iban, UUID actor, String pin) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (!isPin(pin)) {
+            return Result.INVALID_PIN;
+        }
+        return account.cards.size() >= MAX_CARDS ? Result.LIMIT_REACHED : Result.OK;
+    }
+
+    public Issued issueCard(String iban, UUID actor, String pin, RandomGenerator random) {
+        Result check = checkIssueCard(iban, actor, pin);
+        if (!check.ok()) {
+            return new Issued(check, null);
+        }
+        Account account = find(iban).orElseThrow();
+        byte[] saltBytes = new byte[16];
+        random.nextBytes(saltBytes);
+        String salt = HexFormat.of().formatHex(saltBytes);
+        UUID id = new UUID(random.nextLong(), random.nextLong());
+        account.cards.put(id, new Account.Card(id, salt, hash(salt, pin)));
+        onChange.run();
+        return new Issued(Result.OK, id);
+    }
+
+    /** Locking is open to the owner only; unlocking also forgives earlier wrong PINs. */
+    public Result setCardLocked(String iban, UUID actor, UUID cardId, boolean locked) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        Account.Card card = account.cards.get(cardId);
+        if (card == null) {
+            return Result.NO_CARD;
+        }
+        card.locked = locked;
+        card.failedAttempts = 0;
+        onChange.run();
+        return Result.OK;
+    }
+
+    public Result removeCard(String iban, UUID actor, UUID cardId) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        if (!account.isOwner(actor)) {
+            return Result.NOT_OWNER;
+        }
+        if (account.cards.remove(cardId) == null) {
+            return Result.NO_CARD;
+        }
+        onChange.run();
+        return Result.OK;
+    }
+
+    /** Pays with a card. Whoever holds card and PIN may pay; three wrong PINs lock the card. */
+    public Result payByCard(String iban, UUID cardId, String pin, String to, String actorName, long amount,
+                            String note, Transaction.Type type, long now) {
+        Account account = find(iban).orElse(null);
+        if (account == null) {
+            return Result.NO_ACCOUNT;
+        }
+        Account.Card card = account.cards.get(cardId);
+        if (card == null) {
+            return Result.NO_CARD;
+        }
+        if (card.locked) {
+            return Result.CARD_LOCKED;
+        }
+        if (!isPin(pin) || !MessageDigest.isEqual(hash(card.salt, pin).getBytes(StandardCharsets.UTF_8),
+                card.pinHash.getBytes(StandardCharsets.UTF_8))) {
+            card.failedAttempts++;
+            if (card.failedAttempts >= PIN_ATTEMPTS) {
+                card.locked = true;
+            }
+            onChange.run();
+            return card.locked ? Result.CARD_LOCKED : Result.WRONG_PIN;
+        }
+        if (card.failedAttempts != 0) {
+            card.failedAttempts = 0;
+            onChange.run();
+        }
+        return move(account, to, actorName, amount, note, type, now);
+    }
+
+    public static boolean isPin(String pin) {
+        return pin.length() == PIN_LENGTH && pin.chars().allMatch(c -> c >= '0' && c <= '9');
+    }
+
+    private static String hash(String salt, String pin) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest((salt + ":" + pin).getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String clip(String note) {
+        String cleaned = note.strip();
+        return cleaned.length() > MAX_NOTE_LENGTH ? cleaned.substring(0, MAX_NOTE_LENGTH) : cleaned;
+    }
+
+    private void record(Account account, Transaction transaction) {
+        account.history.addFirst(transaction);
+        int limit = Math.max(1, historySize.getAsInt());
+        while (account.history.size() > limit) {
+            account.history.removeLast();
+        }
+    }
+}

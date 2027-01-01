@@ -7,6 +7,9 @@ public final class ZmConfig {
 
     public static final ModConfigSpec.IntValue COINS_PER_SHEET;
     public static final ModConfigSpec.IntValue PRESS_DURATION;
+    public static final ModConfigSpec.IntValue MAX_ACCOUNTS;
+    public static final ModConfigSpec.IntValue HISTORY_SIZE;
+    public static final ModConfigSpec.LongValue MAX_WITHDRAWAL;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -18,6 +21,18 @@ public final class ZmConfig {
         PRESS_DURATION = builder
                 .comment("Work units per press operation. At 16 RPM one unit is done per tick, faster rotation scales linearly.")
                 .defineInRange("pressDuration", 80, 1, 12000);
+        builder.pop();
+
+        builder.push("bank");
+        MAX_ACCOUNTS = builder
+                .comment("Accounts a single player may own.")
+                .defineInRange("maxAccountsPerPlayer", 3, 1, 64);
+        HISTORY_SIZE = builder
+                .comment("Transactions kept per account.")
+                .defineInRange("historySize", 100, 10, 1000);
+        MAX_WITHDRAWAL = builder
+                .comment("Largest amount, in Stüber, paid out in one withdrawal.")
+                .defineInRange("maxWithdrawal", 64_000L, 1L, 1_000_000L);
         builder.pop();
 
         SPEC = builder.build();
