@@ -19,9 +19,10 @@ public final class CheckRegistry extends SavedData {
         OPEN, REDEEMED, BOUNCED
     }
 
-    public record Entry(long number, String iban, long amount, String payee, Optional<UUID> invoice, Status status) {
+    public record Entry(long number, String iban, UUID signer, long amount, Optional<UUID> payee, Optional<UUID> invoice,
+                        Status status) {
         Entry with(Status next) {
-            return new Entry(number, iban, amount, payee, invoice, next);
+            return new Entry(number, iban, signer, amount, payee, invoice, next);
         }
     }
 
@@ -37,8 +38,8 @@ public final class CheckRegistry extends SavedData {
         return Optional.ofNullable(entries.get(id));
     }
 
-    public Entry sign(UUID id, String iban, long amount, String payee, Optional<UUID> invoice) {
-        Entry entry = new Entry(++lastNumber, iban, amount, payee, invoice, Status.OPEN);
+    public Entry sign(UUID id, String iban, UUID signer, long amount, Optional<UUID> payee, Optional<UUID> invoice) {
+        Entry entry = new Entry(++lastNumber, iban, signer, amount, payee, invoice, Status.OPEN);
         entries.put(id, entry);
         setDirty();
         return entry;
@@ -57,7 +58,7 @@ public final class CheckRegistry extends SavedData {
         registry.lastNumber = tag.getLong("lastNumber");
         for (Tag raw : tag.getList("checks", Tag.TAG_COMPOUND)) {
             CompoundTag saved = (CompoundTag) raw;
-            if (!saved.hasUUID("id") || saved.getLong("amount") <= 0) {
+            if (!saved.hasUUID("id") || !saved.hasUUID("signer") || saved.getLong("amount") <= 0) {
                 continue;
             }
             Status status = Status.REDEEMED;
@@ -67,7 +68,8 @@ public final class CheckRegistry extends SavedData {
                 }
             }
             registry.entries.put(saved.getUUID("id"), new Entry(saved.getLong("number"), saved.getString("iban"),
-                    saved.getLong("amount"), saved.getString("payee"),
+                    saved.getUUID("signer"), saved.getLong("amount"),
+                    saved.hasUUID("payee") ? Optional.of(saved.getUUID("payee")) : Optional.empty(),
                     saved.hasUUID("invoice") ? Optional.of(saved.getUUID("invoice")) : Optional.empty(), status));
         }
         return registry;
@@ -82,7 +84,8 @@ public final class CheckRegistry extends SavedData {
             saved.putLong("number", entry.number);
             saved.putString("iban", entry.iban);
             saved.putLong("amount", entry.amount);
-            saved.putString("payee", entry.payee);
+            saved.putUUID("signer", entry.signer);
+            entry.payee.ifPresent(payee -> saved.putUUID("payee", payee));
             entry.invoice.ifPresent(invoice -> saved.putUUID("invoice", invoice));
             saved.putString("status", entry.status.name());
             list.add(saved);

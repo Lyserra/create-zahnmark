@@ -65,11 +65,11 @@ public final class CheckTests {
         helper.assertTrue(CheckActions.issueBook(ledger, issuer, from).ok(), "the bank binds a blank checkbook");
         ItemStack book = issuer.getInventory().getItem(0);
         helper.assertTrue(book.get(ZmDataComponents.CHECKBOOK).leaves() == CheckbookData.LEAVES, "ten leaves");
-        helper.assertTrue(CheckActions.write(thief, book, "100", "", "", ItemStack.EMPTY) == Result.NO_ACCESS,
+        helper.assertTrue(CheckActions.write(thief, book, "100", Optional.empty(), "", ItemStack.EMPTY) == Result.NO_ACCESS,
                 "a stolen checkbook signs nothing");
-        helper.assertTrue(CheckActions.write(issuer, book, "0", "", "", ItemStack.EMPTY) == Result.INVALID_AMOUNT, "no empty checks");
+        helper.assertTrue(CheckActions.write(issuer, book, "0", Optional.empty(), "", ItemStack.EMPTY) == Result.INVALID_AMOUNT, "no empty checks");
 
-        helper.assertTrue(CheckActions.write(issuer, book, "300", "zm_payee", "Miete", ItemStack.EMPTY) == Result.CHECK_ISSUED,
+        helper.assertTrue(CheckActions.write(issuer, book, "300", Optional.of(payee.getGameProfile()), "Miete", ItemStack.EMPTY) == Result.CHECK_ISSUED,
                 "a check is written");
         ItemStack check = find(issuer);
         helper.assertTrue(book.get(ZmDataComponents.CHECKBOOK).leaves() == CheckbookData.LEAVES - 1, "one leaf is gone");
@@ -89,18 +89,28 @@ public final class CheckTests {
         invoices.sign(invoiceId, to, 150);
         ItemStack invoice = new ItemStack(ZmItems.INVOICE.get());
         invoice.set(ZmDataComponents.INVOICE, new InvoiceData(invoiceId, "zm_payee", "zm_issuer", to, List.of(), 0, 0, false));
-        helper.assertTrue(CheckActions.write(issuer, book, "1", "", "", invoice) == Result.CHECK_ISSUED, "a check for an invoice");
+        helper.assertTrue(CheckActions.write(issuer, book, "1", Optional.empty(), "", invoice) == Result.CHECK_ISSUED, "a check for an invoice");
         ItemStack forInvoice = find(issuer);
         helper.assertTrue(forInvoice.get(ZmDataComponents.CHECK).amount() == 150 && !invoices.find(invoiceId).paid(),
                 "it is made out for the invoice, which stays open");
-        payee.getInventory().clearContent();
-        helper.assertTrue(CheckActions.redeem(payee, forInvoice, "", Optional.empty()) == Result.CHECK_REDEEMED
-                && invoices.find(invoiceId).paid()
-                && payee.getInventory().countItem(ZmItems.COINS.get(Denomination.TALER).get()) == 1
-                && payee.getInventory().countItem(ZmItems.COINS.get(Denomination.GROSCHEN).get()) == 5,
-                "cashing it pays the invoice");
+        helper.assertTrue(CheckActions.redeem(issuer, forInvoice, "", Optional.empty()) == Result.CHECK_REDEEMED
+                && invoices.find(invoiceId).paid() && ledger.find(to).orElseThrow().balance() == 450
+                && issuer.getInventory().countItem(ZmItems.COINS.get(Denomination.TALER).get()) == 0,
+                "whoever presents it, the money goes to the invoice's account");
+        String third = ledger.open(thief.getUUID(), "zm_thief", "Giro", 3, Bank.random()).account().iban();
+        ledger.addMember(from, issuer.getUUID(), thief.getUUID(), "zm_thief");
+        thief.getInventory().add(new ItemStack(ZmItems.CHECKBOOK.get()));
+        CheckActions.issueBook(ledger, thief, from);
+        ItemStack thiefBook = thief.getInventory().getItem(0);
+        helper.assertTrue(thiefBook.has(ZmDataComponents.CHECKBOOK)
+                && CheckActions.write(thief, thiefBook, "20", Optional.empty(), "", ItemStack.EMPTY) == Result.CHECK_ISSUED,
+                "a member signs for a shared account");
+        ledger.removeMember(from, issuer.getUUID(), thief.getUUID());
+        helper.assertTrue(CheckActions.redeem(thief, find(thief), third, Optional.empty()) == Result.CHECK_INVALID
+                && ledger.find(from).orElseThrow().balance() == 50, "checks of a removed member are void");
+        thief.getInventory().clearContent();
 
-        helper.assertTrue(CheckActions.write(issuer, book, "400", "", "", ItemStack.EMPTY) == Result.CHECK_ISSUED, "an uncovered check");
+        helper.assertTrue(CheckActions.write(issuer, book, "400", Optional.empty(), "", ItemStack.EMPTY) == Result.CHECK_ISSUED, "an uncovered check");
         ItemStack bad = find(issuer);
         long fee = ZmConfig.CHECK_BOUNCE_FEE.get();
         helper.assertTrue(CheckActions.redeem(payee, bad, to, Optional.of(city.id())) == Result.CHECK_BOUNCED

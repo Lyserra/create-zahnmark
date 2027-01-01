@@ -7,6 +7,7 @@ import de.lyserra.zahnmark.device.HeldDevice;
 import de.lyserra.zahnmark.network.DeviceViewPayload;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -63,8 +64,11 @@ public class CheckbookItem extends Item implements HeldDevice {
         }
         String[] fields = extra.split("\n", 2);
         boolean attach = number == 1;
-        Result result = CheckActions.write(player, held, text, fields[0], fields.length > 1 ? fields[1] : "",
-                attach ? otherHand : ItemStack.EMPTY);
+        String payeeName = fields[0].strip();
+        ServerPlayer payee = payeeName.isEmpty() ? null : player.server.getPlayerList().getPlayerByName(payeeName);
+        Result result = !payeeName.isEmpty() && payee == null ? Result.UNKNOWN_PLAYER
+                : CheckActions.write(player, held, text, Optional.ofNullable(payee).map(ServerPlayer::getGameProfile),
+                fields.length > 1 ? fields[1] : "", attach ? otherHand : ItemStack.EMPTY);
         show(player, held, otherHand, result.translationKey());
     }
 

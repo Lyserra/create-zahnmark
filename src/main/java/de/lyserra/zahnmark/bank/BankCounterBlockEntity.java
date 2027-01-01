@@ -56,7 +56,7 @@ public class BankCounterBlockEntity extends BlockEntity implements Device {
             view.putLong("amount", entry.amount());
             view.putString("iban", entry.iban());
             view.putString("issuer", written.issuer());
-            view.putString("payee", entry.payee());
+            view.putString("payee", written.payee());
             view.putString("note", written.note());
             view.putBoolean("open", entry.status() == CheckRegistry.Status.OPEN);
         }

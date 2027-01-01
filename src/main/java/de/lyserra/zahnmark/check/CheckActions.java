@@ -1,5 +1,6 @@
 package de.lyserra.zahnmark.check;
 
+import com.mojang.authlib.GameProfile;
 import de.lyserra.zahnmark.bank.Account;
 import de.lyserra.zahnmark.bank.Bank;
 import de.lyserra.zahnmark.bank.BankActions;
@@ -31,7 +32,7 @@ public final class CheckActions {
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(player.getUUID())) {
+        if (!account.canWithdraw(player.getUUID())) {
             return Result.NO_ACCESS;
         }
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -51,18 +52,19 @@ public final class CheckActions {
      * Tears a signed check out of the book. With an invoice given, the check is made out for exactly what the
      * bank knows that invoice to be worth, and redeeming it settles the invoice.
      */
-    public static Result write(ServerPlayer player, ItemStack book, String amountText, String payeeText, String note,
-                               ItemStack invoiceStack) {
+    public static Result write(ServerPlayer player, ItemStack book, String amountText, Optional<GameProfile> payee,
+                               String note, ItemStack invoiceStack) {
         CheckbookData data = book.get(ZmDataComponents.CHECKBOOK);
         if (data == null) {
             return Result.NO_CHECKBOOK;
         }
+        CityAccounts.refresh(player.server);
         Ledger ledger = Bank.get(player.server);
         Account account = ledger.find(data.iban()).orElse(null);
         if (account == null) {
             return Result.NO_ACCOUNT;
         }
-        if (!account.canUse(player.getUUID())) {
+        if (!account.canWithdraw(player.getUUID())) {
             return Result.NO_ACCESS;
         }
         Optional<UUID> invoice = Optional.empty();
@@ -82,17 +84,14 @@ public final class CheckActions {
         if (amount <= 0 || amount > Money.MAX_PAYOUT) {
             return Result.INVALID_AMOUNT;
         }
-        String payee = payeeText.strip();
-        if (payee.length() > CheckData.MAX_PAYEE || !payee.chars().allMatch(c -> c == '_' || Character.isLetterOrDigit(c))) {
-            return Result.UNKNOWN_PLAYER;
-        }
         String cleanNote = Ledger.clean(note);
         cleanNote = cleanNote.length() > Ledger.MAX_NOTE_LENGTH ? cleanNote.substring(0, Ledger.MAX_NOTE_LENGTH) : cleanNote;
         UUID id = UUID.randomUUID();
-        CheckRegistry.Entry entry = CheckRegistry.get(player.server).sign(id, account.iban(), amount, payee, invoice);
+        CheckRegistry.Entry entry = CheckRegistry.get(player.server).sign(id, account.iban(),
+                player.getUUID(), amount, payee.map(GameProfile::getId), invoice);
         ItemStack check = new ItemStack(ZmItems.CHECK.get());
         check.set(ZmDataComponents.CHECK, new CheckData(id, entry.number(), account.iban(),
-                player.getGameProfile().getName(), payee, amount, cleanNote, false));
+                player.getGameProfile().getName(), payee.map(GameProfile::getName).orElse(""), amount, cleanNote, false));
         if (data.leaves() <= 1) {
             book.shrink(1);
         } else {
@@ -103,7 +102,8 @@ public final class CheckActions {
     }
 
     /**
-     * Pays a check out in cash, or into the account named. A check that is not covered is stamped and can
+     * Pays a check out in cash, or into the account named. A check written for an invoice only ever pays
+     * that invoice's account. A check that is not covered is stamped and can
      * never be presented again; its issuer pays a fee to the city the counter works for.
      */
     public static Result redeem(ServerPlayer player, ItemStack stack, String targetIban, Optional<UUID> city) {
@@ -118,12 +118,22 @@ public final class CheckActions {
             return Result.CHECK_BOUNCED;
         }
         String name = player.getGameProfile().getName();
-        if (!entry.payee().isEmpty() && !entry.payee().equalsIgnoreCase(name)) {
+        if (entry.payee().isPresent() && !entry.payee().get().equals(player.getUUID())) {
             return Result.CHECK_NOT_YOURS;
         }
         Ledger ledger = Bank.get(player.server);
-        boolean cash = targetIban.isBlank();
-        Account target = cash ? null : ledger.find(targetIban).orElse(null);
+        CityAccounts.refresh(player.server);
+        boolean signerStillEntitled = ledger.find(entry.iban()).map(account -> account.canWithdraw(entry.signer())).orElse(true);
+        if (!signerStillEntitled) {
+            return Result.CHECK_INVALID;
+        }
+        InvoiceRegistry invoices = InvoiceRegistry.get(player.server);
+        InvoiceRegistry.Entry invoice = entry.invoice().map(invoices::find).orElse(null);
+        if (entry.invoice().isPresent() && (invoice == null || invoice.paid())) {
+            return Result.CHECK_INVALID;
+        }
+        boolean cash = invoice == null && targetIban.isBlank();
+        Account target = cash ? null : ledger.find(invoice == null ? targetIban : invoice.iban()).orElse(null);
         if (!cash && target == null) {
             return Result.NO_ACCOUNT;
         }
@@ -146,7 +156,7 @@ public final class CheckActions {
         }
         registry.settle(written.id(), CheckRegistry.Status.REDEEMED);
         stack.shrink(1);
-        entry.invoice().ifPresent(InvoiceRegistry.get(player.server)::markPaid);
+        entry.invoice().ifPresent(invoices::markPaid);
         if (cash) {
             BankActions.payOut(player, entry.amount());
         }
