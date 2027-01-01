@@ -99,6 +99,7 @@ public final class ZmLang {
             Map.entry("zahnmark.safe.wrong_code", "Wrong code"),
             Map.entry("zahnmark.safe.locked_out", "Too many wrong codes. Wait %s seconds"),
             Map.entry("zahnmark.bank.result.price_changed", "The price has changed, check again"),
+            Map.entry("zahnmark.stamp.deployer", "Held by a Deployer"),
             Map.entry("zahnmark.coin.value", "Value: %s"),
             Map.entry("zahnmark.coin.motif", "Motif: %s"),
             Map.entry("zahnmark.coin.unsealed", "No seal - not legal tender"),

@@ -3,7 +3,6 @@
   "block.zahnmark.cash_register": "Cash Register",
   "block.zahnmark.deepslate_silver_ore": "Deepslate Silver Ore",
   "block.zahnmark.large_safe": "Large Safe",
-  "block.zahnmark.minting_press": "Minting Press",
   "block.zahnmark.money_counter": "Money Counter",
   "block.zahnmark.raw_silver_block": "Raw Silver Block",
   "block.zahnmark.safe": "Safe",
@@ -168,5 +167,6 @@
   "zahnmark.safe.wrong_code": "Wrong code",
   "zahnmark.seal_stamp.blank": "Not assigned to a city",
   "zahnmark.seal_stamp.city": "Mint of %s",
+  "zahnmark.stamp.deployer": "Held by a Deployer",
   "zahnmark.wallet.balance": "Contains: %s"
 }

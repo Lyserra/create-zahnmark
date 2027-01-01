@@ -1,13 +1,11 @@
 package de.lyserra.zahnmark.registry;
 
-import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
 import de.lyserra.zahnmark.bank.BankCounterBlock;
 import de.lyserra.zahnmark.commerce.CashRegisterBlock;
 import de.lyserra.zahnmark.commerce.MoneyCounterBlock;
-import de.lyserra.zahnmark.mint.press.MintingPressBlock;
 import de.lyserra.zahnmark.safe.SafeBlock;
 import de.lyserra.zahnmark.safe.SafeTier;
 import java.util.EnumMap;
@@ -39,51 +37,32 @@ public final class ZmBlocks {
                     .tag(BlockTags.BEACON_BASE_BLOCKS)
                     .register();
 
-    public static final BlockEntry<MintingPressBlock> MINTING_PRESS = REGISTRATE
-            .block("minting_press", MintingPressBlock::new)
-            .initialProperties(SharedProperties::stone)
-            .properties(p -> p.mapColor(MapColor.METAL))
-            .transform(TagGen.pickaxeOnly())
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
-                    prov.modLoc("block/minting_press_side"),
-                    prov.modLoc("block/minting_press_bottom"),
-                    prov.modLoc("block/minting_press_top"))))
-            .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 4.0))
-            .simpleItem()
-            .register();
-
     public static final BlockEntry<BankCounterBlock> BANK_COUNTER = REGISTRATE
             .block("bank_counter", BankCounterBlock::new)
             .initialProperties(SharedProperties::wooden)
             .transform(TagGen.axeOrPickaxe())
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
-                    prov.modLoc("block/bank_counter_side"),
-                    prov.modLoc("block/bank_counter_bottom"),
-                    prov.modLoc("block/bank_counter_top"))))
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
 
     public static final BlockEntry<CashRegisterBlock> CASH_REGISTER = REGISTRATE
             .block("cash_register", CashRegisterBlock::new)
             .initialProperties(SharedProperties::stone)
-            .properties(p -> p.mapColor(MapColor.METAL))
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
             .transform(TagGen.pickaxeOnly())
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
-                    prov.modLoc("block/cash_register_side"),
-                    prov.modLoc("block/minting_press_bottom"),
-                    prov.modLoc("block/cash_register_top"))))
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
 
     public static final BlockEntry<MoneyCounterBlock> MONEY_COUNTER = REGISTRATE
             .block("money_counter", MoneyCounterBlock::new)
             .initialProperties(SharedProperties::stone)
-            .properties(p -> p.mapColor(MapColor.METAL))
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion())
             .transform(TagGen.pickaxeOnly())
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
-                    prov.modLoc("block/money_counter_side"),
-                    prov.modLoc("block/minting_press_bottom"),
-                    prov.modLoc("block/money_counter_top"))))
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
 
@@ -93,15 +72,13 @@ public final class ZmBlocks {
         for (SafeTier tier : SafeTier.values()) {
             SAFES.put(tier, REGISTRATE.block(tier.id(), p -> new SafeBlock(tier, p))
                     .initialProperties(SharedProperties::netheriteMetal)
-                    .properties(p -> p.strength(-1, 3_600_000).pushReaction(PushReaction.BLOCK))
+                    .properties(p -> p.strength(-1, 3_600_000).pushReaction(PushReaction.BLOCK).noOcclusion())
                     .transform(TagGen.pickaxeOnly())
                     .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE,
                             BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable")),
                             BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_breakable")))
-                    .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().cubeBottomTop(ctx.getName(),
-                            prov.modLoc("block/" + ctx.getName() + "_side"),
-                            prov.modLoc("block/safe_top"),
-                            prov.modLoc("block/safe_top"))))
+                    .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(),
+                            prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
                     .simpleItem()
                     .register());
         }

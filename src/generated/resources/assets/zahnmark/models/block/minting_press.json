@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "zahnmark:block/minting_press_bottom",
-    "side": "zahnmark:block/minting_press_side",
-    "top": "zahnmark:block/minting_press_top"
-  }
-}

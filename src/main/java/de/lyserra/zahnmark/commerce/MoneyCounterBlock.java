@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.block.FacingBlock;
+
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Currency;
 import de.lyserra.zahnmark.currency.Money;
@@ -14,12 +16,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Counts money without taking it: the held coins or wallet, or with an empty hand everything carried. */
-public class MoneyCounterBlock extends Block {
+public class MoneyCounterBlock extends FacingBlock {
     public MoneyCounterBlock(Properties properties) {
         super(properties);
     }

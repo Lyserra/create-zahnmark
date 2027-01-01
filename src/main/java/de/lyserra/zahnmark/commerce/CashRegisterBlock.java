@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.commerce;
 
+import de.lyserra.zahnmark.block.FacingBlock;
+
 import com.simibubi.create.foundation.block.IBE;
 import de.lyserra.zahnmark.registry.ZmBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -9,12 +11,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class CashRegisterBlock extends Block implements IBE<CashRegisterBlockEntity> {
+public class CashRegisterBlock extends FacingBlock implements IBE<CashRegisterBlockEntity> {
     public CashRegisterBlock(Properties properties) {
         super(properties);
     }

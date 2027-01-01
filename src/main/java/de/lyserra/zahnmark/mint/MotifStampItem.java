@@ -44,5 +44,6 @@ public class MotifStampItem extends Item {
         tooltip.add(Component.translatable("zahnmark.coin.motif", Component.translatable(motif(stack).translationKey()))
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("zahnmark.motif_stamp.hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("zahnmark.stamp.deployer").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

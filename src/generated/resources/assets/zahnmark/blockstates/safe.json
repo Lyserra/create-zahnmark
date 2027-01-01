@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "zahnmark:block/safe",
+      "y": 90
+    },
+    "facing=north": {
       "model": "zahnmark:block/safe"
+    },
+    "facing=south": {
+      "model": "zahnmark:block/safe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zahnmark:block/safe",
+      "y": 270
     }
   }
 }

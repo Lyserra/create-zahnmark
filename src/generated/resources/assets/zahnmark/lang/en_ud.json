@@ -3,7 +3,6 @@
   "block.zahnmark.cash_register": "ɹǝʇsıbǝᴚ ɥsɐƆ",
   "block.zahnmark.deepslate_silver_ore": "ǝɹO ɹǝʌןıS ǝʇɐןsdǝǝᗡ",
   "block.zahnmark.large_safe": "ǝɟɐS ǝbɹɐꞀ",
-  "block.zahnmark.minting_press": "ssǝɹԀ buıʇuıW",
   "block.zahnmark.money_counter": "ɹǝʇunoƆ ʎǝuoW",
   "block.zahnmark.raw_silver_block": "ʞɔoןᗺ ɹǝʌןıS ʍɐᴚ",
   "block.zahnmark.safe": "ǝɟɐS",
@@ -168,5 +167,6 @@
   "zahnmark.safe.wrong_code": "ǝpoɔ buoɹM",
   "zahnmark.seal_stamp.blank": "ʎʇıɔ ɐ oʇ pǝubıssɐ ʇoN",
   "zahnmark.seal_stamp.city": "%s ɟo ʇuıW",
+  "zahnmark.stamp.deployer": "ɹǝʎoןdǝᗡ ɐ ʎq pןǝH",
   "zahnmark.wallet.balance": "%s :suıɐʇuoƆ"
 }

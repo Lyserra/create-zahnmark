@@ -251,40 +251,6 @@ def motif_overlay(shape):
     return img
 
 
-def machine_face(kind):
-    rnd = random.Random(kind)
-    img = Image.new("RGBA", (16, 16))
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            edge = min(x, y, 15 - x, 15 - y)
-            lit = (x == edge or y == edge) and 15 - x != edge and 15 - y != edge
-            if edge == 0:
-                px[x, y] = rgb(IRON[4 if lit else 1])
-            elif edge == 1:
-                px[x, y] = rgb(IRON[5 if lit else 2])
-            else:
-                px[x, y] = rgb(IRON[3 if rnd.random() < 0.82 else 4])
-    if kind == "side":
-        for y in range(6, 10):
-            for x in range(16):
-                px[x, y] = rgb(BRASS[{6: 6, 7: 5, 8: 4, 9: 2}[y]])
-        for x in (2, 13):
-            for y in (7, 8):
-                px[x, y] = rgb(BRASS[1])
-    elif kind == "top":
-        for y in range(3, 13):
-            for x in range(3, 13):
-                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-                if d <= 25:
-                    px[x, y] = rgb(BRASS[2 if d > 16 and x + y < 15 else 6 if d > 16 else 3 if d > 9 else 4])
-    else:
-        for y in range(5, 11):
-            for x in range(5, 11):
-                px[x, y] = rgb(IRON[0 if 6 <= x <= 9 and 6 <= y <= 9 else 2])
-    return img
-
-
 def panel(height, slots, inventory_y, extras=()):
     img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     px = img.load()
@@ -313,97 +279,6 @@ def panel(height, slots, inventory_y, extras=()):
     return img
 
 
-def press_arrows(px, slot):
-    for origin, colour in (((76, 44), (139, 139, 139, 255)), ((176, 0), (255, 255, 255, 255))):
-        for x in range(24):
-            for y in range(17):
-                if (x < 15 and 6 <= y <= 10) or (x >= 15 and abs(y - 8) <= 23 - x):
-                    px[origin[0] + x, origin[1] + y] = colour
-
-
-def press_gui():
-    return panel(166, ((80, 17), (44, 44), (116, 44)), 84, (press_arrows,))
-
-
-def counter_face(kind):
-    rnd = random.Random("counter" + kind)
-    img = Image.new("RGBA", (16, 16))
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            plank = 2 + (1 if (y // 4 + x // 8) % 2 else 0) - (1 if y % 4 == 3 else 0)
-            px[x, y] = rgb(WOOD[max(0, min(4, plank + (1 if rnd.random() < 0.12 else 0)))])
-    if kind == "side":
-        for x in range(16):
-            for y, shade in ((0, 6), (1, 5), (2, 3), (3, 1)):
-                px[x, y] = rgb(BRASS[shade])
-        for y in range(6, 12):
-            for x in range(4, 12):
-                edge = x in (4, 11) or y in (6, 11)
-                px[x, y] = rgb(BRASS[2]) if edge else rgb(IRON[1 if (x + y) % 2 else 0])
-    elif kind == "top":
-        for y in range(16):
-            for x in range(16):
-                edge = min(x, y, 15 - x, 15 - y)
-                if edge < 2:
-                    px[x, y] = rgb(BRASS[(5 if x == edge or y == edge else 2) if edge == 0 else 4])
-        for x in range(5, 11):
-            px[x, 7] = rgb(IRON[0])
-            px[x, 8] = rgb(BRASS[6])
-    return img
-
-
-def device_face(kind):
-    img = machine_face("bottom" if kind.endswith("top") else "plain" + kind)
-    px = img.load()
-    for y in range(2, 14):
-        for x in range(2, 14):
-            px[x, y] = rgb(IRON[3])
-    if kind == "register_side":
-        for y in range(3, 7):
-            for x in range(3, 13):
-                px[x, y] = rgb(["#1d2b22", "#2f4a38", "#4d7a5a"][1 if y in (3, 6) or x in (3, 12) else 2 if (x + y) % 3 == 0 else 0])
-        for y in (9, 11):
-            for x in (4, 7, 10):
-                px[x, y] = rgb(BRASS[5])
-                px[x + 1, y] = rgb(BRASS[3])
-    elif kind == "register_top":
-        for y in range(4, 12):
-            for x in range(3, 13):
-                px[x, y] = rgb(BRASS[2 if x in (3, 12) or y in (4, 11) else 4 + (x + y) % 2])
-    elif kind == "counter_side":
-        for y in range(5, 11):
-            for x in range(4, 12):
-                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-                if d <= 9:
-                    px[x, y] = rgb(BRASS[2 if d > 5 else 6 if x + y < 15 else 4])
-    else:
-        for x in range(4, 12):
-            px[x, 7] = rgb(IRON[0])
-            px[x, 8] = rgb(BRASS[5])
-    return img
-
-
-def safe_face(trim, door):
-    img = machine_face("plainsafe")
-    px = img.load()
-    if door:
-        for y in range(2, 14):
-            for x in range(2, 14):
-                edge = x in (2, 13) or y in (2, 13)
-                px[x, y] = rgb(IRON[1] if edge else IRON[3 if (x + y) % 7 else 4])
-        for y in range(5, 11):
-            for x in range(5, 11):
-                d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-                if d <= 8:
-                    px[x, y] = rgb(trim[1 if d > 5 else 6 if x + y < 15 else 4])
-        for y in (4, 11):
-            px[12, y] = rgb(trim[5])
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        px[x, y] = rgb(trim[5])
-    return img
-
-
 def invoice(signed):
     img = receipt()
     for y in range(13, 14):
@@ -412,6 +287,109 @@ def invoice(signed):
     if signed:
         for x, y in ((8, 11), (9, 10), (10, 11), (9, 11), (9, 12)):
             img.putpixel((x, y), rgb("#a02a2a"))
+    return img
+
+
+STEEL = ["#1f2024", "#2b2b2e", "#353438", "#3f3e42", "#4f4f4f", "#676161", "#8d8b8b"]
+ANDESITE = ["#353b39", "#404543", "#494c4a", "#60635f", "#707570", "#8f9691", "#9aa49d", "#a8b3ab", "#c3cbc5"]
+DARK_FRAME = ["#1f2024", "#2b2b2e", "#353438", "#3f3e42", "#4f4f4f", "#595858", "#676161", "#757171", "#8d8b8b"]
+
+SAFE_DOOR = """
+5555555555555552
+5444444444444421
+54edddddddddda21
+54dfccccccccfa21
+54dccccccccccb21
+54dccBBBBcccHb21
+54dcBGHGFBccFb21
+54dcBHGFEBccFb21
+54dcBGFEDBccFb21
+54dcBFEDCBccEb21
+54dccBBBBcccCb21
+54dccccccccccb21
+54dfccccccccfa21
+54baaaaaaaaaaa21
+5222222222222221
+2111111111111110
+"""
+
+COUNTER_FRONT = """
+8888888888888885
+8666666666666652
+86aaaaaaaaaaaa52
+86abFbbFbbFbba52
+86abFbbFbbFbba52
+86abEbbEbbEbba52
+86abEbbEbbEbba52
+86abEbbEbbEbba52
+86abDbbDbbDbba52
+86aaaaaaaaaaaa52
+8655555555555552
+86HGGGGGGGGGGD52
+86GaaaaaaaaaaC52
+86DCCCCCCCCCCB52
+8555555555555552
+5222222222222221
+"""
+
+
+def faced(art, frame, accent):
+    """Index map with three ramps: digits for the frame, lower case for dark steel, upper case for the accent metal."""
+    rows = [row for row in art.strip("\n").split("\n")]
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows), [len(row) for row in rows]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c.isdigit():
+                img.putpixel((x, y), rgb(frame[int(c)]))
+            elif c.islower():
+                img.putpixel((x, y), rgb(STEEL[ord(c) - ord("a")]))
+            elif c.isupper():
+                img.putpixel((x, y), rgb(accent[ord(c) - ord("A")]))
+    return img
+
+
+def plate(base, shade):
+    return Image.new("RGBA", (16, 16), rgb(base[shade]))
+
+
+def register_display():
+    img = plate(STEEL, 3)
+    green = ["#10261a", "#1c3f2a", "#2f6b45", "#58b877"]
+    for y in range(3, 10):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 9)
+            img.putpixel((x, y), rgb(STEEL[(5 if y == 3 or x == 3 else 1)] if edge else green[1 if y in (4, 8) else 0]))
+    for x, y in ((5, 5), (5, 6), (5, 7), (7, 5), (7, 7), (8, 5), (8, 6), (8, 7), (10, 5), (10, 6), (10, 7), (7, 6)):
+        img.putpixel((x, y), rgb(green[3 if y < 7 else 2]))
+    return img
+
+
+def register_keys():
+    img = plate(BRASS, 2)
+    for y in range(3, 10):
+        for x in range(2, 14):
+            edge = x in (2, 13) or y in (3, 9)
+            img.putpixel((x, y), rgb(BRASS[(5 if y == 3 or x == 2 else 1)] if edge else BRASS[3]))
+    for ky in (4, 6, 8):
+        for kx in (3, 5, 7, 9):
+            img.putpixel((kx, ky), rgb(ANDESITE[7]))
+            img.putpixel((kx + 1, ky), rgb(ANDESITE[4]))
+    for ky in (4, 6, 8):
+        img.putpixel((11, ky), rgb("#a02a2a" if ky == 8 else "#58b877"))
+        img.putpixel((12, ky), rgb("#6a1a1a" if ky == 8 else "#2f6b45"))
+    return img
+
+
+def counter_tray():
+    img = plate(STEEL, 2)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            img.putpixel((x, y), rgb(STEEL[0 if edge else 2 + (x + y) % 2]))
+    for x in range(5, 11):
+        img.putpixel((x, 7), rgb(STEEL[0]))
+        img.putpixel((x, 8), rgb(BRASS[6]))
     return img
 
 
@@ -564,25 +542,17 @@ def build():
         "item/motif_stamp": template(STAMP, BRASS, WOOD),
         "item/seal_stamp": template(STAMP, GOLD, ["#3a0f12", "#5e161b", "#8a2026", "#b52e33", "#d64a4a"]),
         "item/loupe": template(LOUPE, BRASS, WOOD),
-        "block/minting_press_side": machine_face("side"),
-        "block/minting_press_top": machine_face("top"),
-        "block/minting_press_bottom": machine_face("bottom"),
-        "gui/minting_press": press_gui(),
         "gui/bank": panel(222, (), 140, (lambda px, slot: slot(177, 1),)),
-        "block/bank_counter_side": counter_face("side"),
-        "block/bank_counter_top": counter_face("top"),
-        "block/bank_counter_bottom": counter_face("bottom"),
+        "block/small_safe_door": faced(SAFE_DOOR, ANDESITE, IRON),
+        "block/safe_door": faced(SAFE_DOOR, BRASS, BRASS),
+        "block/large_safe_door": faced(SAFE_DOOR, DARK_FRAME, GOLD),
+        "block/bank_counter_front": faced(COUNTER_FRONT, BRASS, BRASS),
+        "block/cash_register_display": register_display(),
+        "block/cash_register_keys": register_keys(),
+        "block/money_counter_tray": counter_tray(),
         "item/receipt": receipt(),
         "item/invoice_form": invoice(False),
         "item/invoice": invoice(True),
-        "block/small_safe_side": safe_face(IRON, True),
-        "block/safe_side": safe_face(BRASS, True),
-        "block/large_safe_side": safe_face(GOLD, True),
-        "block/safe_top": safe_face(IRON, False),
-        "block/cash_register_side": device_face("register_side"),
-        "block/cash_register_top": device_face("register_top"),
-        "block/money_counter_side": device_face("counter_side"),
-        "block/money_counter_top": device_face("counter_top"),
         "item/blank_card": card(IRON, False),
         "item/bank_card": card(BRASS, True),
         **{f"item/{name}": template(COIN, ramp) for name, ramp in COINS.items()},

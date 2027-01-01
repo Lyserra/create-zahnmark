@@ -1,0 +1,18 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "tag": "c:plates/silver"
+    },
+    {
+      "item": "zahnmark:punch_stamp"
+    }
+  ],
+  "keep_held_item": true,
+  "results": [
+    {
+      "count": 4,
+      "id": "zahnmark:taler_blank"
+    }
+  ]
+}

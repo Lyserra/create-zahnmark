@@ -1,0 +1,148 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "casing": "create:block/industrial_iron_block",
+    "door": "zahnmark:block/small_safe_door"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        5,
+        -1
+      ],
+      "to": [
+        12,
+        11,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door"
+        },
+        "east": {
+          "texture": "#door",
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#door",
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#door",
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#door",
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        -1
+      ],
+      "to": [
+        4,
+        11,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door"
+        },
+        "east": {
+          "texture": "#door",
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#door",
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#door",
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#door",
+          "uv": [
+            12,
+            7,
+            13,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

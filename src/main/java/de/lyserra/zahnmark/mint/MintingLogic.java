@@ -1,33 +1,26 @@
-package de.lyserra.zahnmark.mint.press;
+package de.lyserra.zahnmark.mint;
 
-import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.currency.CoinItem;
 import de.lyserra.zahnmark.currency.Denomination;
 import de.lyserra.zahnmark.currency.Minting;
+import de.lyserra.zahnmark.currency.Motif;
 import de.lyserra.zahnmark.currency.Seal;
-import de.lyserra.zahnmark.mint.MotifStampItem;
 import de.lyserra.zahnmark.registry.ZmDataComponents;
 import de.lyserra.zahnmark.registry.ZmItems;
-import de.lyserra.zahnmark.registry.ZmTags;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 
-/** Each operation consumes exactly one input item and leaves the stamp untouched. */
+/**
+ * What the motif and seal stamps do to one item. Punching blanks out of sheets is an ordinary
+ * deploying recipe; these two steps depend on what the stamp itself carries.
+ */
 public final class MintingLogic {
     private MintingLogic() {
-    }
-
-    public static boolean isStamp(ItemStack stack) {
-        return stack.is(ZmItems.PUNCH_STAMP.get()) || stack.is(ZmItems.MOTIF_STAMP.get())
-                || (stack.is(ZmItems.SEAL_STAMP.get()) && stack.has(ZmDataComponents.SEAL));
     }
 
     public static Optional<ItemStack> result(ItemStack stamp, ItemStack input) {
         if (stamp.isEmpty() || input.isEmpty()) {
             return Optional.empty();
-        }
-        if (stamp.is(ZmItems.PUNCH_STAMP.get())) {
-            return punch(input);
         }
         if (stamp.is(ZmItems.MOTIF_STAMP.get())) {
             return emboss(MotifStampItem.motif(stamp), input);
@@ -39,16 +32,7 @@ public final class MintingLogic {
         return Optional.empty();
     }
 
-    private static Optional<ItemStack> punch(ItemStack sheet) {
-        for (Denomination denomination : Denomination.values()) {
-            if (sheet.is(ZmTags.commonItem("plates/" + denomination.metal()))) {
-                return Optional.of(new ItemStack(ZmItems.BLANKS.get(denomination).get(), ZmConfig.COINS_PER_SHEET.get()));
-            }
-        }
-        return Optional.empty();
-    }
-
-    private static Optional<ItemStack> emboss(de.lyserra.zahnmark.currency.Motif motif, ItemStack blank) {
+    private static Optional<ItemStack> emboss(Motif motif, ItemStack blank) {
         for (Denomination denomination : Denomination.values()) {
             if (blank.is(ZmItems.BLANKS.get(denomination).get())) {
                 ItemStack coin = new ItemStack(ZmItems.COINS.get(denomination).get());

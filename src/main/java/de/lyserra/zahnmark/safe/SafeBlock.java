@@ -1,5 +1,7 @@
 package de.lyserra.zahnmark.safe;
 
+import de.lyserra.zahnmark.block.FacingBlock;
+
 import com.simibubi.create.foundation.block.IBE;
 import de.lyserra.zahnmark.config.ZmConfig;
 import de.lyserra.zahnmark.network.SafePromptPayload;
@@ -15,14 +17,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class SafeBlock extends Block implements IBE<SafeBlockEntity> {
+public class SafeBlock extends FacingBlock implements IBE<SafeBlockEntity> {
     /**
      * The block itself is unbreakable, which is what machines such as drills and schematic cannons look at.
      * Owner and admins mine it as if it had this hardness.

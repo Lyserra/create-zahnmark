@@ -118,12 +118,6 @@ final class MaterialRecipes extends RecipeProvider {
                 .requires(Items.PAPER).requires(Items.INK_SAC)
                 .unlockedBy("has_item", has(ZmTags.COINS))
                 .save(out, Zahnmark.id("crafting/invoice_form"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ZmBlocks.MINTING_PRESS)
-                .pattern("BBB").pattern("CPC").pattern("ASA")
-                .define('B', brassSheet).define('C', AllBlocks.ANDESITE_CASING).define('P', Blocks.PISTON)
-                .define('A', AllItems.ANDESITE_ALLOY).define('S', AllBlocks.SHAFT)
-                .unlockedBy("has_item", has(brassSheet))
-                .save(out, Zahnmark.id("crafting/minting_press"));
     }
 
     private void compacting(RecipeOutput out, ItemLike small, ItemLike large, String packId, String unpackId) {

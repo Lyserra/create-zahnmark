@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "zahnmark:block/money_counter",
+      "y": 90
+    },
+    "facing=north": {
       "model": "zahnmark:block/money_counter"
+    },
+    "facing=south": {
+      "model": "zahnmark:block/money_counter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zahnmark:block/money_counter",
+      "y": 270
     }
   }
 }
